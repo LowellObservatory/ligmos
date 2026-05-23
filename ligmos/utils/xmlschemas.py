@@ -39,8 +39,9 @@ def findNamedSchema(schemaList, schemaDict, tname):
     Note:
         If multiple schemas match the prefix, the first match is used
         and a warning is printed. If no match is found, returns None.
-    
-    Example:
+
+    Example::
+
         schema = findNamedSchema(schema_list, schema_dict, 'instrument.status')
         if schema:
             schema.validate(data)
@@ -97,8 +98,9 @@ def checkSchema(topicname, packageName="ligmos", basepath=None):
     
     Raises:
         xmlschema.XMLSchemaException: If schema file is malformed
-    
-    Example:
+
+    Example::
+
         schema = checkSchema('instrument.status')
         if schema:
             schema.validate(message_data)
@@ -141,8 +143,9 @@ def checkSample(topicname, packageName="ligmos", basepath=None):
     
     Returns:
         str: XML file contents as string, or empty string if not found
-    
-    Example:
+
+    Example::
+
         sample_xml = checkSample('instrument.status')
         if sample_xml:
             schema.validate(sample_xml)

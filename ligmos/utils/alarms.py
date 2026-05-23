@@ -129,15 +129,16 @@ class alarming:
 
     def setAlarm(self, timeout: int = 10) -> None:
         """Set an alarm with the specified timeout.
-        
+
         Sets a SIGALRM timer that will interrupt the process after
         the specified number of seconds. Use within a context manager
         for automatic cleanup.
-        
+
         Args:
             timeout: Timeout duration in seconds. Defaults to 10
-        
-        Example:
+
+        Example::
+
             with alarming() as alarm:
                 alarm.setAlarm(timeout=60)  # 60-second timeout
                 risky_operation()
@@ -147,11 +148,12 @@ class alarming:
 
     def clearAlarm(self) -> None:
         """Clear the current alarm.
-        
+
         Cancels any pending alarm. Safe to call multiple times.
         Automatically called when exiting the context manager.
-        
-        Example:
+
+        Example::
+
             with alarming() as alarm:
                 alarm.setAlarm(timeout=60)
                 if operation_complete():
