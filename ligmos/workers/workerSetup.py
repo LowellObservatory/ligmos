@@ -26,7 +26,12 @@ from . import defaultParser
 from ..utils import common, logs, confparsers, classes
 
 
-def toServeMan(conffile: str, passfile: str, log: str, extraargs: Optional[Callable[[Any], Any]] = None, conftype: Type[Any] = classes.baseTarget, logfile: bool = True, enableCheck: bool = True, desc: Optional[str] = None) -> Tuple[Dict[str, Any], Any, Any, common.HowtoStopNicely]:
+def toServeMan(conffile: str, passfile: str, log: str,
+               extraargs: Optional[Callable[[Any], Any]] = None,
+               conftype: Type[Any] = classes.baseTarget,
+               logfile: bool = True,
+               enableCheck: bool = True,
+               desc: Optional[str] = None) -> Tuple[Dict[str, Any], Any, Any, common.HowtoStopNicely]:
     """Main entry point for worker setup.
 
     Main entry point, which also handles arguments.

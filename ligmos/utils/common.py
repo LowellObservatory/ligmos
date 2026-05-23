@@ -175,7 +175,8 @@ def printPreamble(p: int, idict: Dict[str, Any]) -> None:
     print("Kill PID %d to stop it." % (p))
 
 
-def instAction(each: processDescription, outertime: Optional[dt.datetime] = None) -> tuple:
+def instAction(each: processDescription,
+               outertime: Optional[dt.datetime] = None) -> tuple:
     """Execute a single action with timeout handling.
 
     Args:
@@ -215,7 +216,10 @@ def instAction(each: processDescription, outertime: Optional[dt.datetime] = None
     return ans, estop
 
 
-def instLooper(idict: Dict[str, Any], runner: HowtoStopNicely, args: Any, actions: Any, updateArguments: Any, baseYcmd: Any, db: Optional[Any] = None, alarmtime: int = 600) -> List[Any]:
+def instLooper(idict: Dict[str, Any], runner: HowtoStopNicely,
+               args: Any, actions: Any, updateArguments: Any,
+               baseYcmd: Any, db: Optional[Any] = None,
+               alarmtime: int = 600) -> List[Any]:
     """Loop through instruments and execute actions.
 
     Could bump the instrument loop out and back to the main calling function

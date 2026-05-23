@@ -45,7 +45,11 @@ def rawParser(confname: str) -> Optional[conf.ConfigParser]:
     return config
 
 
-def parseConfig(conffile: str, confclass: Type[Any], passfile: Optional[str] = None, debug: bool = True, searchCommon: bool = True, enableCheck: bool = True) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
+def parseConfig(conffile: str, confclass: Type[Any],
+                passfile: Optional[str] = None,
+                debug: bool = True,
+                searchCommon: bool = True,
+                enableCheck: bool = True) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
     """Parse the given .conf file.
 
     If confclass is not None, the sections in conffile are attempted to
@@ -242,7 +246,9 @@ def getterMcGetterface(obj: Any, key: str, lower: bool = True) -> Optional[str]:
     return kval
 
 
-def regroupConfig(config: Dict[str, Any], groupKey: str = 'instrument', ekeys: Optional[List[str]] = None, delim: str = "_") -> Dict[str, Dict[str, Any]]:
+def regroupConfig(config: Dict[str, Any], groupKey: str = 'instrument',
+                  ekeys: Optional[List[str]] = None,
+                  delim: str = "_") -> Dict[str, Dict[str, Any]]:
     """Reorganize configuration by group key.
 
     Reorganize the given (parsed) configuration to be a dict organized by
