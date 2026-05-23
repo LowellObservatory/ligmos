@@ -12,23 +12,21 @@
 import sys
 import datetime as dt
 
-"""Packet construction utilities.
-
-This module provides functions for constructing data packets
-for various output formats.
-"""
-
 
 def makeInfluxPacket(meas='', ts=dt.datetime.utcnow(), tags=None,
                      fields=None, debug=False):
-    """Packet construction utilities.
+    """Construct InfluxDB data packet.
 
-This module provides functions for constructing data packets
-for various output formats.
+    Args:
+        meas: Measurement name. Defaults to ''
+        ts: Timestamp. Defaults to current UTC time
+        tags: Tags dictionary. Defaults to None
+        fields: Fields dictionary. Defaults to None
+        debug: Debug flag. Defaults to False
 
-Functions:
-    (Packet construction functions)
-"
+    Returns:
+        Constructed packet dictionary
+    """
     packet = {}
     if tags is None:
         tags = {}

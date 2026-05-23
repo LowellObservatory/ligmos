@@ -17,7 +17,7 @@ Functions:
     dateDiff: Calculate date difference
     strToDate: Convert string to datetime
     getFilenameAgeDiff: Get age difference from filename
-"
+"""
 
 
 import datetime as dt

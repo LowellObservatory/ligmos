@@ -19,10 +19,7 @@ Note:
 Classes:
     observingSite: Observing site location and parameters
     solarsystemAngles: Solar system object calculations
-
-Functions:
-    (Astronomical calculation functions)
-"
+"""
 
 
 import ephem

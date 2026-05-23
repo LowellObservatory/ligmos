@@ -14,13 +14,6 @@ import csv
 
 from os.path import basename
 
-"""File hashing utilities.
-
-This module provides functions for computing and storing file hashes
-using various algorithms (xxhash, etc).
-"""
-
-
 try:
     # This one should always work (Python std module)
     import hashlib
@@ -31,16 +24,17 @@ except ImportError:
 
 
 def hashfunc(fname, bsize=2**25, htype='xx64', debug=False):
-    """File hashing utilities.
+    """Compute file hash.
 
-This module provides functions for computing and storing file hashes
-using various algorithms (xxhash, etc).
+    Args:
+        fname: File name to hash
+        bsize: Block size. Defaults to 2**25
+        htype: Hash type. Defaults to 'xx64'
+        debug: Debug flag. Defaults to False
 
-Functions:
-    hashfunc: Compute file hash
-    readHashFile: Read hash from file
-    writeHashFile: Write hash to file
-"
+    Returns:
+        Computed hash value
+    """
     if htype.lower() == 'xx64':
         if xxhash is not None:
             hasher = xxhash.xxh64()

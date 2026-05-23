@@ -12,11 +12,7 @@
 
 This module provides XML schema validation functions using xmlschema
 library for validating message formats.
-
-Functions:
-    (XML schema validation functions)
-"
-
+"""
 
 from os import listdir
 from os.path import isdir, basename

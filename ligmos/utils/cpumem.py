@@ -1,13 +1,25 @@
 # -*- coding: utf-8 -*-
 #
-#  This Source Code Form is subject to the terms of the Mozilla Public
-#  License, v. 2.0. If a copy of the MPL was not distributed with this
-#  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
-#  Created on 6 Mar 2018
+# Created on 6 Mar 2018
 #
-#  @author: rhamilton
+# @author: rhamilton
 
+"""CPU and memory monitoring utilities.
+
+This module provides functions for monitoring system resources
+including process lookup, load averages, CPU usage, and memory stats.
+
+Functions:
+    find_procs_by_name: Find processes by name
+    checkProcess: Check if process is running
+    checkLoadAvgs: Get system load averages
+    checkCPUusage: Get CPU usage percentage
+    checkMemStats: Get memory statistics
+"""
 
 import os
 import datetime as dt
@@ -16,18 +28,15 @@ import psutil
 
 
 def find_procs_by_name(name, ignore=None):
-    """CPU and memory monitoring utilities.
+    """Find processes by name.
 
-This module provides functions for monitoring system resources
-including process查找，load averages, CPU usage, and memory stats.
+    Args:
+        name: Process name to search for
+        ignore: Process name to ignore. Defaults to None
 
-Functions:
-    find_procs_by_name: Find processes by name
-    checkProcess: Check if process is running
-    checkLoadAvgs: Get system load averages
-    checkCPUusage: Get CPU usage percentage
-    checkMemStats: Get memory statistics
-"
+    Returns:
+        List of process dictionaries
+    """
     if ignore is None:
         ignore = ['yvette.py', 'alfred.py', 'wadsworth.py']
 
@@ -67,7 +76,13 @@ Functions:
 
 
 def checkProcess(name='lois'):
-    """
+    """Check if process is running.
+
+    Args:
+        name: Process name to check. Defaults to 'lois'
+
+    Returns:
+        Dict with process information
     """
     fpdict = {}
     piddict = {}
@@ -78,8 +93,8 @@ def checkProcess(name='lois'):
     fpdict.update({'hostname': host})
 
     # Check to see if the name is [N,n]one indicating we really didn't want
-    #   to search for anything. Can't depend on NoneType since it could
-    #   be a remote request from Wadsworth or Alfred.
+    # to search for anything. Can't depend on NoneType since it could
+    # be a remote request from Wadsworth or Alfred.
     if name.lower() == 'none':
         name = None
 
@@ -90,15 +105,15 @@ def checkProcess(name='lois'):
         fprocs = find_procs_by_name(name)
         for p in fprocs:
             # Make sure this process still is what we think and it didn't die
-            #   by the time we get down here to check on stuff.
+            # by the time we get down here to check on stuff.
             if p.is_running() is True:
                 pd = p.as_dict()
                 rd = {'cmdline': pd['cmdline'],
                       'createtime': pd['create_time'],
                       # THIS IS PRETTY WEIRD.
-                      #   Docs say that 'create_time' is in UTC...BUT
-                      #   tsu - pd['create_time']
-                      #   is OFF by the UTC offset. WTF.
+                      # Docs say that 'create_time' is in UTC...BUT
+                      # tsu - pd['create_time']
+                      # is OFF by the UTC offset. WTF.
                       # Using local time to compensate for now.
                       'age': ts - pd['create_time'],
                       'exe': pd['exe'],
@@ -114,9 +129,9 @@ def checkProcess(name='lois'):
         if piddict == {}:
             # This means we didn't find anything, but tried, so panic
             piddict = {"ProcessNotFound": True}
-    else:
-        # If we didn't give a name, then we couldn't have failed. Perfection.
-        piddict = None
+        else:
+            # If we didn't give a name, then we couldn't have failed. Perfection.
+            piddict = None
 
     fpdict.update({"PIDS": piddict})
 
@@ -124,7 +139,10 @@ def checkProcess(name='lois'):
 
 
 def checkLoadAvgs():
-    """
+    """Get system load averages.
+
+    Returns:
+        Dict with 1, 5, and 15 minute load averages
     """
     res = os.getloadavg()
     ans = {'Avg1Min': res[0],
@@ -135,13 +153,16 @@ def checkLoadAvgs():
 
 
 def checkCPUusage():
-    """
+    """Get CPU usage percentage.
+
+    Returns:
+        Dict with CPU usage statistics
     """
     # NOTE: interval MUST be > 0.1s otherwise it'll give garbage results
     res = psutil.cpu_times_percent(interval=1.0)
 
     # At this point res is a namedtuple type, so we need to dance a little bit
-    #   (_asdict() is a builtin method and _fields is a builtin property)
+    # (_asdict() is a builtin method and _fields is a builtin property)
     ans = {}
     rd = res._asdict()
     for each in res._fields:
@@ -151,7 +172,10 @@ def checkCPUusage():
 
 
 def checkMemStats():
-    """
+    """Get memory statistics.
+
+    Returns:
+        Dict with memory usage statistics in GiB
     """
     res = psutil.virtual_memory()
 

@@ -14,22 +14,17 @@ import tempfile
 
 import psutil
 
-"""PID file management utilities.
-
-This module provides functions for creating, reading, and managing
-PID files for process management.
-"""
-
 
 def check_if_running(pname='wadsworth', debug=False):
-    """PID file management utilities.
+    """Check if a process is running by PID file.
 
-This module provides functions for creating, reading, and managing
-PID files for process management.
+    Args:
+        pname: Process name to check. Defaults to 'wadsworth'
+        debug: Debug flag. Defaults to False
 
-Functions:
-    (PID management functions)
-"
+    Returns:
+        Tuple of (pid_list, found_list, running_pid)
+    """
     # Most common PID file locations. Uses the tempfile module to attempt to
     #   get a cross-platform thing at least in place for the future
     #   the others are hardcoded because YOLO

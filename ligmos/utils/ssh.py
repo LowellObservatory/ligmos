@@ -17,25 +17,13 @@ import paramiko
 
 from . import multialarm
 
-"""SSH connection wrapper using Paramiko.
-
-This module provides a wrapper class for SSH connections using Paramiko,
-including SFTP file transfers and command execution.
-"""
-
 
 class SSHWrapper():
-    """SSH connection wrapper using Paramiko.
+    """Wrapper for SSH/SFTP operations using Paramiko.
 
-This module provides a wrapper class for SSH connections using Paramiko,
-including SFTP file transfers and command execution.
-
-Classes:
-    SSHWrapper: Wrapper for SSH/SFTP operations
-
-Functions:
-    (none - SSHWrapper class provides all functionality)
-"
+    Provides SSH connection management, SFTP file transfers,
+    and command execution capabilities.
+    """
     def __init__(self, host='', username='',
                  port=22, password='', retries=5, timeout=30.,
                  connectOnInit=True):

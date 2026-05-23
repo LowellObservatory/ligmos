@@ -12,18 +12,24 @@
 
 This module provides wrapper functions for rsync operations
 for file synchronization.
-
-Functions:
-    (Rsync wrapper functions)
-"
-
+"""
 
 import subprocess as sub
 
 
 def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
-    """
-    rsync, called via subprocess to get at the binary on the local machine
+    """Execute rsync command via subprocess.
+
+    Args:
+        src: Source path
+        dest: Destination path
+        cmd: Rsync command. Defaults to 'rsync'
+        args: Additional arguments. Defaults to None
+        timeout: Timeout in seconds. Defaults to 600.
+        debug: Debug flag. Defaults to True
+
+    Returns:
+        Tuple of (return_code, output_string)
     """
     if cmd is None:
         cmd = 'rsync'

@@ -13,25 +13,13 @@ import sys
 import logging
 import logging.handlers
 
-"""Logging configuration and utilities.
-
-This module provides logging setup functions for the ligmos package,
-including log file rotation and console output configuration.
-"""
-
 
 class MyLogger(object):
-    """Logging configuration and utilities.
+    """Custom logger wrapper class.
 
-This module provides logging setup functions for the ligmos package,
-including log file rotation and console output configuration.
-
-Classes:
-    MyLogger: Custom logger wrapper class
-
-Functions:
-    setup_logging: Configure logging with rotation
-"
+    Wrapper for logging with custom write and flush methods
+    for threaded/multiprocessing compatibility.
+    """
     def __init__(self, logger, level):
         """Always needs a logger and a logger level."""
         self.logger = logger

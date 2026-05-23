@@ -15,22 +15,16 @@ import numpy as np
 import serviceping
 from . import multialarm
 
-"""Network ping utilities.
-
-This module provides ping functionality for network connectivity
-testing.
-"""
-
 
 def calcMedian(vals):
-    """Network ping utilities.
+    """Calculate median of ping values.
 
-This module provides ping functionality for network connectivity
-testing.
+    Args:
+        vals: Array of ping values
 
-Functions:
-    (Ping functions)
-"
+    Returns:
+        Median value or -9999 if all NaN
+    """
     # print("Pings:", vals)
     if all(np.isnan(vals)):
         avg = -9999.
