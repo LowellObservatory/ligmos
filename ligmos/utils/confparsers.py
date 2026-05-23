@@ -45,14 +45,7 @@ def rawParser(confname: str) -> Optional[conf.ConfigParser]:
     return config
 
 
-def parseConfig(
-    conffile: str,
-    confclass: Type[Any],
-    passfile: Optional[str] = None,
-    debug: bool = True,
-    searchCommon: bool = True,
-    enableCheck: bool = True
-) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
+def parseConfig(conffile: str, confclass: Type[Any], passfile: Optional[str] = None, debug: bool = True, searchCommon: bool = True, enableCheck: bool = True) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
     """Parse the given .conf file.
 
     If confclass is not None, the sections in conffile are attempted to
@@ -147,9 +140,7 @@ def parseConfig(
     return finconfig, comcfg
 
 
-def checkCommon(
-    cfg: Dict[str, Any]
-) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def checkCommon(cfg: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Extract common configuration sections.
 
     Expects that cfg is a dict of configparser sections, which are then
@@ -199,10 +190,7 @@ def checkCommon(
     return cfg, comms
 
 
-def checkEnabled(
-    conf: Any,
-    enableKey: str = 'enabled'
-) -> Dict[str, Any]:
+def checkEnabled(conf: Any, enableKey: str = 'enabled') -> Dict[str, Any]:
     """Filter configuration sections by enabled status.
 
     Expects that conf is still a configparser instance.
@@ -233,11 +221,7 @@ def checkEnabled(
     return enset
 
 
-def getterMcGetterface(
-    obj: Any,
-    key: str,
-    lower: bool = True
-) -> Optional[str]:
+def getterMcGetterface(obj: Any, key: str, lower: bool = True) -> Optional[str]:
     """Get attribute value from object.
 
     Args:
@@ -258,12 +242,7 @@ def getterMcGetterface(
     return kval
 
 
-def regroupConfig(
-    config: Dict[str, Any],
-    groupKey: str = 'instrument',
-    ekeys: Optional[List[str]] = None,
-    delim: str = "_"
-) -> Dict[str, Dict[str, Any]]:
+def regroupConfig(config: Dict[str, Any], groupKey: str = 'instrument', ekeys: Optional[List[str]] = None, delim: str = "_") -> Dict[str, Dict[str, Any]]:
     """Reorganize configuration by group key.
 
     Reorganize the given (parsed) configuration to be a dict organized by
