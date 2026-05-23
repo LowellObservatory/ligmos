@@ -18,7 +18,7 @@ Functions:
     connAMQ: Full AMQ connection setup
     connIDB_simple: Simple InfluxDB connection
     connIDB: Full InfluxDB connection setup
-"
+"""
 
 
 from ..utils import amq

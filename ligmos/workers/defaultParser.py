@@ -15,7 +15,7 @@ command-line tools.
 
 Functions:
     parseArguments: Parse command-line arguments
-"
+"""
 
 
 import argparse as argp

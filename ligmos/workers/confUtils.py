@@ -18,7 +18,7 @@ Functions:
     assignPasses: Assign passwords to configuration
     assignConf: Assign configuration to class
     valChecks: Validate configuration values
-"
+"""
 
 
 
