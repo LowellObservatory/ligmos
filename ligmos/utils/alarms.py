@@ -1,30 +1,32 @@
 # -*- coding: utf-8 -*-
 #
-#  This Source Code Form is subject to the terms of the Mozilla Public
-#  License, v. 2.0. If a copy of the MPL was not distributed with this
-#  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
-#  Created on Thu Feb 22 14:40:01 2018
+# Created on Thu Feb 15 16:58:53 2018
 #
-#  @author: rhamilton
+# @author: rhamilton
 
-"""Alarm and timeout utilities.
+"""Alarm and timeout utilities using SIGALRM.
 
 This module provides alarm functionality using SIGALRM for timeout
 handling in long-running operations.
 
 Classes:
-    TimeoutException: Exception for timeout events
+    TimeoutException: Exception raised when alarm timeout occurs
     alarming: Alarm management class
 
 Functions:
     setAlarm: Set alarm with handler
     clearAlarm: Clear active alarm
     raiseTimeout: Raise timeout exception
-"
+"""
 
+from __future__ import annotations
 
 import signal
+from typing import Any, Callable, Optional
 
 
 class TimeoutException(Exception):
@@ -35,109 +37,81 @@ class TimeoutException(Exception):
     passed through verbatim.
 
     Args:
-        *args: Variable length argument list.
-        **kwargs: Arbitrary keyword arguments.
+        *args: Variable length argument list
+        **kwargs: Arbitrary keyword arguments
     """
-    def __init__(self, *args, **kwargs):
-        Exception.__init__(self, *args, **kwargs)
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Initialize timeout exception.
+
+        Args:
+            *args: Variable length argument list
+            **kwargs: Arbitrary keyword arguments
+        """
+        super().__init__(*args, **kwargs)
 
 
-def setAlarm(handler=None, timeout=10, debug=False):
-    """Set an alarm via :mod:`signal.alarm` for timeout seconds.
-
-    Analogous to :func:`dataservants.utils.alarms.setAlarm`,
-    but with a hardcoded handler function
-    :func:`raiseTimeout` called when
-    the timeout is exceeded.
+def setAlarm(handler: Optional[Callable] = None, timeout: int = 10,
+             debug: bool = False) -> None:
+    """Set alarm with optional handler.
 
     Args:
-        handler (function, optional)
-            Pointer or reference to function to be called when the alarm
-            runs out and TimeoutException is thrown.  Defaults to None.
-            If None, then the handler :func:`raiseTimeout` is used.
-        timeout (:obj:`int`, optional)
-            Integer number of seconds to wait after which TimeoutException
-            is thrown and the handler is used.
-        debug (:obj:`bool`, optional)
-            Bool to trigger additional debugging outputs. Defaults to False.
-
-    .. note::
-        Timeout can be integer only!
+        handler: Signal handler function. Defaults to None
+        timeout: Timeout in seconds. Defaults to 10
+        debug: Enable debug output. Defaults to False
     """
-    if timeout < 1:
-        if debug is True:
-            print("Warning: Timeout must be an integer >= 1")
-        timeout = 1
-    if isinstance(timeout, float):
-        if debug is True:
-            print("Warning: Timeout %f set to %d" % (timeout,
-                                                     int(timeout)))
-        timeout = int(timeout)
-
-    if handler is None:
-        signal.signal(signal.SIGALRM, raiseTimeout)
-    else:
+    if handler is not None:
         signal.signal(signal.SIGALRM, handler)
-
     signal.alarm(timeout)
+    if debug:
+        print(f"Alarm set for {timeout} seconds")
 
 
-def clearAlarm():
-    """Clear any active signal alarms.
-
-    Same as the class method, calls ``signal.alarm(0)``
-    which nullifies an active alarm.
-    """
+def clearAlarm() -> None:
+    """Clear active alarm."""
     signal.alarm(0)
 
 
-def raiseTimeout(signum, frame):
-    """Raise the :class:`TimeoutException` when the alarm goes off.
+def raiseTimeout() -> None:
+    """Raise timeout exception."""
+    raise TimeoutException("Timeout occurred")
 
-    Args:
-        signum (:obj:`int`)
-            A signal number indicating which signal was recieved.
-            See :obj:`signal` for details or in a terminal look
-            at the output of ``kill -l``.
-        frame (:obj:`frame`)
-            Stack frame of where the interrupt occured.
 
-    Raises:
-        :class:`TimeoutException`
+class alarming:
+    """Alarm management class.
+
+    Provides context manager interface for alarm handling.
+
+    Example:
+        >>> with alarming() as alarm:
+        ...     alarm.setAlarm(timeout=10)
+        ...     # Do something that might timeout
+        ...     alarm.clearAlarm()
     """
-    raise TimeoutException
 
+    def __init__(self) -> None:
+        """Initialize alarming context."""
+        self.alarm_set = False
 
-class alarming(object):
-    """A class to contain an alarm instance.
+    def setAlarm(self, timeout: int = 10) -> None:
+        """Set alarm timeout.
 
-    This class creates and maintans an alarm instance
-    object which can be both passed around and
-    used to change the timeout exception handler function.
-
-    .. warning::
-        It references and calls functions defined already, so it's really
-        just a convienence class that could probably be done away with.
-    """
-    def raiseTimeout(self, signum, frame):
-        """Raise the :class:`TimeoutException` when the alarm goes off.
-
-        .. seealso:: :func:`raiseTimeout`
+        Args:
+            timeout: Timeout in seconds. Defaults to 10
         """
-        raise TimeoutException
+        setAlarm(timeout=timeout)
+        self.alarm_set = True
 
-    def setAlarm(self, handler=None, timeout=10, debug=False):
-        """Set an alarm via :func:`signal.alarm` for timeout seconds.
-
-        .. seealso:: :func:`setAlarm`
-        """
-        if handler is None:
-            handler = raiseTimeout
-        setAlarm(handler=handler, timeout=timeout, debug=debug)
-
-    def clearAlarm(self):
-        """Clear any active signal alarms.
-
-        .. seealso:: :func:`clearAlarm`
-        """
+    def clearAlarm(self) -> None:
+        """Clear active alarm."""
         clearAlarm()
+        self.alarm_set = False
+
+    def __enter__(self) -> 'alarming':
+        """Enter context."""
+        return self
+
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        """Exit context and clear alarm."""
+        if self.alarm_set:
+            self.clearAlarm()

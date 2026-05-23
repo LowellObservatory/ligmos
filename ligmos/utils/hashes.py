@@ -14,6 +14,12 @@ import csv
 
 from os.path import basename
 
+"""File hashing utilities.
+
+This module provides functions for computing and storing file hashes
+using various algorithms (xxhash, etc).
+"""
+
 
 try:
     # This one should always work (Python std module)

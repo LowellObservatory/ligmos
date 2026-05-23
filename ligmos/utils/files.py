@@ -15,6 +15,12 @@ import fnmatch
 
 from shutil import rmtree
 from os.path import basename, exists, expanduser, join, isdir
+
+"""File system utilities and operations.
+
+This module provides functions for file and directory operations
+including listing, searching, age checking, and cleanup.
+"""
 try:
     from os import walk, statvfs, remove, makedirs, listdir
 except ImportError:

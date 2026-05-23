@@ -13,6 +13,12 @@ import sys
 import logging
 import logging.handlers
 
+"""Logging configuration and utilities.
+
+This module provides logging setup functions for the ligmos package,
+including log file rotation and console output configuration.
+"""
+
 
 class MyLogger(object):
     """Logging configuration and utilities.

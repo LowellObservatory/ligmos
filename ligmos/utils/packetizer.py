@@ -12,6 +12,12 @@
 import sys
 import datetime as dt
 
+"""Packet construction utilities.
+
+This module provides functions for constructing data packets
+for various output formats.
+"""
+
 
 def makeInfluxPacket(meas='', ts=dt.datetime.utcnow(), tags=None,
                      fields=None, debug=False):

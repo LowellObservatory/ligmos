@@ -14,6 +14,12 @@ import tempfile
 
 import psutil
 
+"""PID file management utilities.
+
+This module provides functions for creating, reading, and managing
+PID files for process management.
+"""
+
 
 def check_if_running(pname='wadsworth', debug=False):
     """PID file management utilities.

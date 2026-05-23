@@ -15,6 +15,12 @@ import numpy as np
 import serviceping
 from . import multialarm
 
+"""Network ping utilities.
+
+This module provides ping functionality for network connectivity
+testing.
+"""
+
 
 def calcMedian(vals):
     """Network ping utilities.
