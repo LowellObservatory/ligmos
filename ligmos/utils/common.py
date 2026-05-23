@@ -1,31 +1,32 @@
 # -*- coding: utf-8 -*-
 #
-#  This Source Code Form is subject to the terms of the Mozilla Public
-#  License, v. 2.0. If a copy of the MPL was not distributed with this
-#  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
-#  Created on Thu Feb 15 16:58:53 2018
+# Created on Thu Feb 15 16:58:53 2018
 #
-#  @author: rhamilton
+# @author: rhamilton
 
-"""Classes and functions used by any and all servants.
-"""
+"""Classes and functions used by any and all servants."""
 
+from __future__ import annotations
 
 import sys
 import time
 import signal
 import datetime as dt
+from typing import Any, Dict, List, Optional
 
 from . import ssh as mssh
 from . import multialarm as malarms
 
 
-class processDescription():
+class processDescription:
     """Class to collect function references and associated arguments.
 
     All attributes can be set during class instantiation and will be
-    set to the specified values.  No checks are done for KeyErrors so it'll
+    set to the specified values. No checks are done for KeyErrors so it'll
     just make attributes all day.
 
     .. warning::
@@ -39,38 +40,29 @@ class processDescription():
         **kwargs: Arbitrary keyword arguments.
 
     Attributes:
-        func (:obj:`function`)
-            Reference to the function that will be called with ``args``
+        func: Reference to the function that will be called with ``args``
             and ``kwargs`` specified in this class.
-        timedelay (:obj:`int`)
-            Time to sleep before calling ``func``.
-        priority (:obj:`int`)
-            Relative priority to assign to ``func`` if using :mod:`sched`.
-        args (:obj:`list`)
-            Positional arguments to send along to ``func``.
-        kwargs (:obj:`dict`)
-            Keyword arguments to send along to ``func``.
-
-
-        THIS NEEDS TO BE UPDATED!!!!!!
-
-    .. image:: https://media.giphy.com/media/12NUbkX6p4xOO4/giphy.gif
+        timedelay: Time to sleep before calling ``func``.
+        priority: Relative priority to assign to ``func`` if using :mod:`sched`.
+        args: Positional arguments to send along to ``func``.
+        kwargs: Keyword arguments to send along to ``func``.
     """
-    def __init__(self, **kwargs):
-        self.func = None
-        self.name = ''
-        self.maxtime = 60
-        self.timedelay = 0.
-        self.needSSH = False
-        self.args = []
-        self.kwargs = {}
+
+    def __init__(self, **kwargs: Any) -> None:
+        self.func: Optional[Any] = None
+        self.name: str = ''
+        self.maxtime: int = 60
+        self.timedelay: float = 0.
+        self.needSSH: bool = False
+        self.args: List[Any] = []
+        self.kwargs: Dict[str, Any] = {}
 
         for each in kwargs:
             # print("Setting %s to %s" % (each, kwargs[each]))
             setattr(self, each, kwargs[each])
 
 
-class HowtoStopNicely():
+class HowtoStopNicely:
     """Class to catch signals and trigger the instantiating process to exit.
 
     Takes no arguments, but contains a few parameters to help pass
@@ -84,11 +76,9 @@ class HowtoStopNicely():
         ``halt`` has been set to True and to act accordingly.
 
     Attributes:
-        pidfile (:obj:`str`)
-            String containing the path to the active PID sentinel file.
-            Defaults to :obj:`None` and must be set after the class is inited.
-        halt (:obj:`bool`)
-            Bool representing whether the calling function should stop
+        pidfile: String containing the path to the active PID sentinel file.
+            Defaults to None and must be set after the class is inited.
+        halt: Bool representing whether the calling function should stop
             (== True) or continue onwards (== False).
 
     .. note::
@@ -99,13 +89,14 @@ class HowtoStopNicely():
         The logic in :func:`dataservants.utils.pids.check_if_running`
         should let the process start again, though.
     """
-    def __init__(self):
+
+    def __init__(self) -> None:
         # Set up signal handling before anything else!
-        self.pidfile = None
-        self.halt = False
-        # NOTE: SIGHUP doesn't exist on Windows!  Bah.
-        # 
-        # DEAL WITH THIS STUPID CRAP 
+        self.pidfile: Optional[str] = None
+        self.halt: bool = False
+        # NOTE: SIGHUP doesn't exist on Windows! Bah.
+        #
+        # DEAL WITH THIS STUPID CRAP
         #
         try:
             signal.signal(signal.SIGHUP, self.signal_handler)
@@ -115,19 +106,17 @@ class HowtoStopNicely():
         signal.signal(signal.SIGINT, self.signal_handler)
         signal.signal(signal.SIGTERM, self.signal_handler)
 
-    def signal_handler(self, signum, frame):
+    def signal_handler(self, signum: int, frame: Any) -> None:
         """Actions to take after a signal is caught.
 
         Sets the ``halt`` attribute to True, allowing the calling function
         to know that someone wants it to stop.
 
         Args:
-            signum (:obj:`int`)
-                A signal number indicating which signal was recieved.
+            signum: A signal number indicating which signal was recieved.
                 See :obj:`signal` for details or in a terminal look
                 at the output of ``kill -l``.
-            frame (:obj:`frame`)
-                Stack frame of where the interrupt occured.
+            frame: Stack frame of where the interrupt occured.
         """
         # Python3's signal module is way nicer...
         try:
@@ -139,7 +128,7 @@ class HowtoStopNicely():
         self.halt = True
 
 
-def nicerExit(err=None):
+def nicerExit(err: Optional[Any] = None) -> None:
     """Signal handling function to reset any logging and then exit.
 
     Assuming logging is set up, this handler will reset :obj:`sys.stdout` and
@@ -150,11 +139,10 @@ def nicerExit(err=None):
     :obj:`sys.stdout` and :mod:`obj.stderr`.
 
     Args:
-        err (:obj:`Exception` or :obj:`str`)
-            Could be either data type, depending on how it is called.
-            Defaults to None, indicating a clean exit.  If it is not None,
-            then :func:`sys.exit` will be called with ``-1`` and a traceback
-            might ensue, depending on your settings.
+        err: Could be either Exception or str data type, depending on how
+            it is called. Defaults to None, indicating a clean exit.
+            If it is not None, then :func:`sys.exit` will be called with
+            ``-1`` and a traceback might ensue, depending on your settings.
     """
     cond = 0
     if err is not None:
@@ -168,7 +156,15 @@ def nicerExit(err=None):
     sys.exit(cond)
 
 
-def printPreamble(p, idict):
+def printPreamble(p: int, idict: Dict[str, Any]) -> None:
+    """Print process preamble information.
+
+    Helps to put context on when things are stopped/started/restarted.
+
+    Args:
+        p: Process ID
+        idict: Instrument dictionary
+    """
     # Helps to put context on when things are stopped/started/restarted
     print("Current PID: %d" % (p))
 
@@ -179,25 +175,34 @@ def printPreamble(p, idict):
     print("Kill PID %d to stop it." % (p))
 
 
-def instAction(each, outertime=None):
-    """
+def instAction(
+    each: processDescription,
+    outertime: Optional[dt.datetime] = None
+) -> tuple:
+    """Execute a single action with timeout handling.
+
+    Args:
+        each: processDescription instance
+        outertime: Outer loop start time. Defaults to None
+
+    Returns:
+        Tuple of (result, estop) where estop indicates emergency stop
     """
     ans = None
     estop = False
     try:
         with malarms.Timeout(id_=each.name, seconds=each.maxtime):
             astart = dt.datetime.utcnow()
-            ans = each.func(*each.args,
-                            **each.kwargs)
+            ans = each.func(*each.args, **each.kwargs)
             # print(ans)
     except malarms.TimeoutError as e:
         # SHOULD put this on STDERR so Wadsworth can catch it and see...
         print("Raised TimeOut for " + e.id_)
         print(e)
         # Need a little extra care here since
-        #   TimeOutError could be from InstLoop
-        #   *or* each.func, so if we got the
-        #   InstLoop exception, break out
+        # TimeOutError could be from InstLoop
+        # *or* each.func, so if we got the
+        # InstLoop exception, break out
         if e.id_ == "InstLoop":
             estop = True
         # print(ans)
@@ -213,12 +218,34 @@ def instAction(each, outertime=None):
     return ans, estop
 
 
-def instLooper(idict, runner, args, actions, updateArguments, baseYcmd,
-               db=None, alarmtime=600):
-    """
+def instLooper(
+    idict: Dict[str, Any],
+    runner: HowtoStopNicely,
+    args: Any,
+    actions: Any,
+    updateArguments: Any,
+    baseYcmd: Any,
+    db: Optional[Any] = None,
+    alarmtime: int = 600
+) -> List[Any]:
+    """Loop through instruments and execute actions.
+
     Could bump the instrument loop out and back to the main calling function
     if we want to do stuff per-instrument rather than on all the instruments'
     results.
+
+    Args:
+        idict: Instrument dictionary
+        runner: Signal handler instance
+        args: Command line arguments
+        actions: List of actions to execute
+        updateArguments: Function to update arguments
+        baseYcmd: Base YAML command
+        db: Database connection. Defaults to None
+        alarmtime: Timeout in seconds. Defaults to 600
+
+    Returns:
+        List of answers from all actions
     """
     for inst in idict:
         iobj = idict[inst]
@@ -235,77 +262,78 @@ def instLooper(idict, runner, args, actions, updateArguments, baseYcmd,
                 print("Database tag %s not specified!" % (dbtab))
                 dbObj = None
 
-        # Update all function arguments with new iobj
-        cactions = updateArguments(actions, iobj, args, baseYcmd, db=dbObj)
+            # Update all function arguments with new iobj
+            cactions = updateArguments(actions, iobj, args, baseYcmd, db=dbObj)
 
-        # Pre-fill our expected answers so we can see fails
-        allanswers = [None]*len(cactions)
+            # Pre-fill our expected answers so we can see fails
+            allanswers = [None]*len(cactions)
 
-        if args.debug is True:
-            print("\n%s" % ("=" * 11))
-            print("Instrument: %s" % (inst))
-        try:
-            # Arm an alarm that will stop this inner section
-            #   in case one instrument starts to hog the show
-            startt = dt.datetime.utcnow()
+            if args.debug is True:
+                print("\n%s" % ("=" * 11))
+                print("Instrument: %s" % (inst))
+            try:
+                # Arm an alarm that will stop this inner section
+                # in case one instrument starts to hog the show
+                startt = dt.datetime.utcnow()
 
-            with malarms.Timeout(id_='InstLoop',
-                                 seconds=alarmtime):
-                # This will run through each action in turn
-                for i, each in enumerate(cactions):
-                    # If we need SSH, it's always the first
-                    #   positional argument so add it
-                    if each.needSSH is True:
-                        # Open the SSH connection; SSHHandler
-                        #   does all the hard stuff.
-                        eSSH = mssh.SSHWrapper(host=iobj.host,
-                                               port=iobj.port,
-                                               username=iobj.user,
-                                               timeout=60,
-                                               password=iobj.password,
-                                               connectOnInit=True)
-                        each.args = [eSSH] + each.args
-                    else:
-                        eSSH = None
+                with malarms.Timeout(id_='InstLoop', seconds=alarmtime):
+                    # This will run through each action in turn
+                    for i, each in enumerate(cactions):
+                        # If we need SSH, it's always the first
+                        # positional argument so add it
+                        if each.needSSH is True:
+                            # Open the SSH connection; SSHHandler
+                            # does all the hard stuff.
+                            eSSH = mssh.SSHWrapper(
+                                host=iobj.host,
+                                port=iobj.port,
+                                username=iobj.user,
+                                timeout=60,
+                                password=iobj.password,
+                                connectOnInit=True
+                            )
+                            each.args = [eSSH] + each.args
+                        else:
+                            eSSH = None
 
-                    if args.debug is True:
-                        print("Calling %s" % (str(each.func)))
+                        if args.debug is True:
+                            print("Calling %s" % (str(each.func)))
 
-                    # Perform the action
-                    ans, estop = instAction(each, outertime=startt)
-                    print("ans:", ans)
-                    print("estop:", estop)
-
-                    # If it actually worked, close the connection
-                    if eSSH is not None:
-                        eSSH.closeConnection()
-
-                    # Save the result if there was one
-                    allanswers[i] = ans
-
-                    # Check to see if the action caught
-                    #  a timeout intended for the whole
-                    #  instrument actionset or just itself
-                    if estop is True or runner.halt is True:
-                        print("An emergency halt has been requested")
+                        # Perform the action
+                        ans, estop = instAction(each, outertime=startt)
+                        print("ans:", ans)
                         print("estop:", estop)
-                        print("runner.halt", runner.halt)
-                        print("issuing 'break'")
-                        break
-                    else:
-                        time.sleep(each.timedelay)
 
-            # Check to see if someone asked us to quit
-            if runner.halt is True:
-                print("Quit inner instrument loop")
-                print("issuing 'break'")
-                break
-            else:
-                # Time to sleep between instruments
-                print("Sleeping between instruments")
-                time.sleep(5)
-        except malarms.TimeoutError as err:
-            print(str(err))
-            print("%s took too long! Moving on." % (inst))
+                        # If it actually worked, close the connection
+                        if eSSH is not None:
+                            eSSH.closeConnection()
+
+                        # Save the result if there was one
+                        allanswers[i] = ans
+
+                        # Check to see if the action caught
+                        # a timeout intended for the whole
+                        # instrument actionset or just itself
+                        if estop is True or runner.halt is True:
+                            print("An emergency halt has been requested")
+                            print("estop:", estop)
+                            print("runner.halt", runner.halt)
+                            print("issuing 'break'")
+                            break
+                        else:
+                            time.sleep(each.timedelay)
+
+                # Check to see if someone asked us to quit
+                if runner.halt is True:
+                    print("Quit inner instrument loop")
+                    print("issuing 'break'")
+                    break
+                else:
+                    # Time to sleep between instruments
+                    print("Sleeping between instruments")
+                    time.sleep(5)
+            except malarms.TimeoutError as err:
+                print(str(err))
+                print("%s took too long! Moving on." % (inst))
 
     return allanswers
