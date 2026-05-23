@@ -47,6 +47,7 @@ class onlineTarget:
     """
 
     def __init__(self) -> None:
+        """Initialize an onlineTarget instance with default values."""
         self.type: Optional[str] = None
         self.apiloc: Optional[str] = None
         self.id: Optional[str] = None
@@ -71,6 +72,7 @@ class snmpTarget:
     """
 
     def __init__(self) -> None:
+        """Initialize an snmpTarget instance with default values."""
         self.host: Optional[str] = None
         self.database: Optional[str] = None
         self.databasetable: Optional[str] = None
@@ -97,6 +99,7 @@ class brokerCommandingTarget:
     """
 
     def __init__(self) -> None:
+        """Initialize a brokerCommandingTarget instance with default values."""
         self.type: Optional[str] = None
         self.broker: Optional[str] = None
         self.cmdtopic: Optional[str] = None
@@ -126,6 +129,7 @@ class instrumentDeviceTarget:
     """
 
     def __init__(self) -> None:
+        """Initialize an instrumentDeviceTarget instance with default values."""
         self.instrument: Optional[str] = None
         self.extratag: Optional[str] = None
         self.broker: Optional[str] = None
@@ -166,6 +170,7 @@ class Webcam:
     """
 
     def __init__(self) -> None:
+        """Initialize a Webcam instance with default values."""
         self.name: Optional[str] = None
         self.type: Optional[str] = None
         self.url: Optional[str] = None
@@ -206,6 +211,7 @@ class sneakyTarget:
     """
 
     def __init__(self) -> None:
+        """Initialize a sneakyTarget instance with default values."""
         self.name: Optional[str] = None
         self.broker: Optional[str] = None
         self.pubtopic: Optional[str] = None
@@ -240,6 +246,7 @@ class databaseQuery:
     """
 
     def __init__(self) -> None:
+        """Initialize a databaseQuery instance with default values."""
         self.database: Optional[Any] = None
         self.tablename: Optional[str] = None
         self.metricname: Optional[str] = None
@@ -268,6 +275,7 @@ class baseTarget:
     """
 
     def __init__(self) -> None:
+        """Initialize a baseTarget instance with default values."""
         self.name: Optional[str] = None
         self.host: Optional[str] = None
         self.port: int = 22
@@ -292,6 +300,7 @@ class snoopTarget(baseTarget):
     """
 
     def __init__(self) -> None:
+        """Initialize a snoopTarget instance, inheriting from baseTarget."""
         # Gather up the properties from the base class
         super().__init__()
 
@@ -320,6 +329,7 @@ class dataTarget(baseTarget):
     """
 
     def __init__(self) -> None:
+        """Initialize a dataTarget instance, inheriting from baseTarget."""
         # Gather up the properties from the base class
         super().__init__()
 
@@ -350,6 +360,7 @@ class hostTarget(baseTarget):
     """
 
     def __init__(self) -> None:
+        """Initialize a hostTarget instance, inheriting from baseTarget."""
         # Gather up the properties from the base class
         super().__init__()
 

@@ -22,10 +22,39 @@ from . import classes
 from . import amqListeners as amql
 
 
-class amqHelper():
+class amqHelper:
+    """ActiveMQ message broker helper class.
+    
+    Provides connection management, subscription handling, and message
+    publishing/subscribing capabilities for ActiveMQ brokers using STOMP.
+    
+    Attributes:
+        host: Broker hostname
+        port: Broker port (default: 61613)
+        topics: List of topics to subscribe to
+        baseid: Base identifier for subscriptions
+        user: Username for authentication
+        password: Password for authentication
+        protocol: STOMP protocol version
+        conn: STOMP connection object
+    """
+    
     def __init__(self, default_host, topics=None, user=None, passw=None,
-                 port=61613, baseid='ligmos', connect=True, listener=None,
-                 protocol=None):
+            port=61613, baseid='ligmos', connect=True, listener=None,
+            protocol=None):
+        """Initialize amqHelper with broker connection parameters.
+        
+        Args:
+            default_host: Default broker hostname
+            topics: List of topics to subscribe to. Defaults to None
+            user: Username for authentication. Defaults to None
+            passw: Password for authentication. Defaults to None
+            port: Broker port. Defaults to 61613
+            baseid: Base identifier for subscriptions. Defaults to 'ligmos'
+            connect: Whether to connect immediately. Defaults to True
+            listener: Custom listener instance. Defaults to None
+            protocol: STOMP protocol version. Defaults to None
+        """
         self.host = default_host
         self.port = port
         self.topics = topics
@@ -53,10 +82,24 @@ class amqHelper():
             self.conn = None
 
     def connect(self, listener=None, subscribe=True):
-        """
+        """Establish connection to the ActiveMQ broker.
+        
+        Attempts to connect using the configured protocol version (stomp10,
+        stomp11, or latest). Sets up the listener if provided and optionally
+        subscribes to configured topics.
+        
+        Args:
+            listener: Custom listener instance. Defaults to None
+            subscribe: Whether to subscribe to topics after connecting.
+                Defaults to True
+        
+        Raises:
+            stomp.exception.NotConnectedException: If connection fails
+            stomp.exception.ConnectFailedException: If connection attempt fails
+            stomp.exception.StompException: For other STOMP-related errors
         """
         # TODO:
-        #   Put a timer on connection
+        # Put a timer on connection
 
         try:
             print("Connecting to %s" % (self.host))
@@ -117,7 +160,9 @@ class amqHelper():
             print(str(type(err)))
 
     def disconnect(self):
-        """
+        """Disconnect from the ActiveMQ broker.
+        
+        Closes the active STOMP connection if one exists.
         """
         if self.conn is not None:
             self.conn.disconnect()
@@ -181,7 +226,19 @@ class amqHelper():
 
 
 def setupAMQBroker(cblk, topics, baseid='ligmos', listener=None):
-    """
+    """Set up an ActiveMQ broker connection.
+    
+    Creates and configures an amqHelper instance for connecting to an
+    ActiveMQ broker, handling protocol version detection and listener setup.
+    
+    Args:
+        cblk: Configuration block with broker connection details
+        topics: List of topics to subscribe to
+        baseid: Base identifier for subscriptions. Defaults to 'ligmos'
+        listener: Custom listener instance. Defaults to None
+    
+    Returns:
+        amqHelper: Configured connection helper instance
     """
     # ActiveMQ connection checker
     conn = None

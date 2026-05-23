@@ -26,13 +26,21 @@ class MyLogger(object):
         self.level = level
 
     def write(self, message):
+        """Write a message to the logger.
+        
+        Only logs non-empty messages (ignores newlines).
+        
+        Args:
+            message: The message to log
+        """
         # Only log if there is a message (not just a new line)
         if message.rstrip() != "":
             self.logger.log(self.level, message.rstrip())
 
     def flush(self):
-        """
-        Need this noop to be happy in a threaded/multiprocessing world
+        """Flush the log output.
+        
+        No-op implementation for threading/multiprocessing compatibility.
         """
         pass
 

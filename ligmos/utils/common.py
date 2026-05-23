@@ -49,6 +49,11 @@ class processDescription:
     """
 
     def __init__(self, **kwargs: Any) -> None:
+        """Initialize processDescription with function reference and arguments.
+        
+        Args:
+            **kwargs: Keyword arguments to set as attributes
+        """
         self.func: Optional[Any] = None
         self.name: str = ''
         self.maxtime: int = 60
@@ -68,8 +73,8 @@ class HowtoStopNicely:
     Takes no arguments, but contains a few parameters to help pass
     the process information around.
 
-    When ``SIGHUP``, ``SIGINT``, or ``SIGTERM`` is issued,
-    :func:`signal_handler` will be called which will set ``halt`` to True.
+    When ``SIGHUP``, ``SIGINT``, or ``SIGTERM`` is issued, :func:`signal_handler`
+    will be called which will set ``halt`` to True.
 
     .. warning::
         It is the instantiating process' problem to periodically check if
@@ -91,6 +96,7 @@ class HowtoStopNicely:
     """
 
     def __init__(self) -> None:
+        """Initialize signal handlers for graceful process termination."""
         # Set up signal handling before anything else!
         self.pidfile: Optional[str] = None
         self.halt: bool = False
