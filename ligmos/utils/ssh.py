@@ -20,23 +20,53 @@ from . import multialarm
 
 class SSHWrapper:
     """Wrapper for SSH/SFTP operations using Paramiko.
-
-    Provides SSH connection management, SFTP file transfers,
-    and command execution capabilities.
+    
+    Provides a robust interface for remote command execution, file transfers,
+    and connection management with automatic retry logic and timeout handling.
+    Supports both SSH command execution and SFTP file operations.
+    
+    Attributes:
+        host: Target hostname
+        username: SSH username
+        port: SSH port (default: 22)
+        passw: SSH password
+        retries: Number of connection retry attempts
+        timeout: Connection timeout in seconds
+        ssh: Paramiko SSHClient instance
+        sftp: Paramiko SFTPClient instance
+    
+    Example:
+        ssh = SSHWrapper(host='example.com', username='user', password='pass')
+        
+        # Execute a command
+        status, stdout, stderr = ssh.sendCommand('ls -la')
+        
+        # Transfer a file
+        ssh.getFile('/remote/path.txt', '/local/path.txt')
+        
+        # Clean shutdown
+        ssh.closeConnection()
     """
     def __init__(self, host='', username='',
             port=22, password='', retries=5, timeout=30.,
             connectOnInit=True):
         """Initialize SSH wrapper with connection parameters.
         
+        Sets up SSH client configuration and optionally establishes
+        the initial connection.
+        
         Args:
-            host: Target hostname. Defaults to ''
-            username: SSH username. Defaults to ''
-            port: SSH port. Defaults to 22
-            password: SSH password. Defaults to ''
+            host: Target hostname or IP address. Defaults to ''
+            username: SSH username for authentication. Defaults to ''
+            port: SSH port number. Defaults to 22
+            password: SSH password for authentication. Defaults to ''
             retries: Number of connection retry attempts. Defaults to 5
             timeout: Connection timeout in seconds. Defaults to 30.0
-            connectOnInit: Whether to connect immediately. Defaults to True
+            connectOnInit: Whether to establish connection immediately.
+                Defaults to True
+        
+        Example:
+            ssh = SSHWrapper('host.com', 'user', password='secret')
         """
         self.host = host
         self.username = username

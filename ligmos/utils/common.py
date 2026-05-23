@@ -23,36 +23,71 @@ from . import multialarm as malarms
 
 
 class processDescription:
-    """Class to collect function references and associated arguments.
-
-    All attributes can be set during class instantiation and will be
-    set to the specified values. No checks are done for KeyErrors so it'll
-    just make attributes all day.
-
-    .. warning::
-        ``**kwargs`` sent to processDescription as an argument
-        are **different** than ``kwargs`` assigned to the attribute!
-        The former allows setting all (and other) attributes of this class;
-        the latter allows the sending of specific keyword arguments to
-        ``func``!
-
+    """Container for function references and their execution parameters.
+    
+    This class encapsulates a function along with its arguments, timing
+    information, and execution parameters. It's designed for use in
+    scheduled or queued task execution systems where functions need to
+    be called with specific arguments at specific times.
+    
+    All attributes can be set during class instantiation via keyword
+    arguments. The class accepts arbitrary attributes without validation,
+    allowing flexible configuration.
+    
+    Warning:
+        The ``**kwargs`` passed to processDescription initialization
+        are used to set instance attributes, which is **different** from
+        the ``kwargs`` attribute that stores keyword arguments to pass
+        to the function. The former configures the class instance;
+        the latter configures the function call.
+    
     Args:
-        **kwargs: Arbitrary keyword arguments.
-
+        **kwargs: Arbitrary keyword arguments to set as instance attributes.
+    
     Attributes:
-        func: Reference to the function that will be called with ``args``
-            and ``kwargs`` specified in this class.
-        timedelay: Time to sleep before calling ``func``.
-        priority: Relative priority to assign to ``func`` if using :mod:`sched`.
-        args: Positional arguments to send along to ``func``.
-        kwargs: Keyword arguments to send along to ``func``.
+        func: Reference to the function to be called
+        name: Process name identifier
+        maxtime: Maximum execution time in seconds (default: 60)
+        timedelay: Time to sleep before calling func (default: 0.0)
+        needSSH: Whether SSH connection is required (default: False)
+        args: Positional arguments to pass to func (default: [])
+        kwargs: Keyword arguments to pass to func (default: {})
+        priority: Priority level for scheduling (unused by default)
+
+    Example::
+
+        def my_function(x, y):
+            return x + y
+
+        # Create process description with arguments
+        proc = processDescription(
+            func=my_function,
+            args=[1, 2],
+            timedelay=5,
+            maxtime=30
+        )
+
+        # Execute the function
+        result = proc.func(*proc.args)
     """
 
     def __init__(self, **kwargs: Any) -> None:
         """Initialize processDescription with function reference and arguments.
         
+        Sets default values for all attributes, then updates with any
+        provided keyword arguments.
+        
         Args:
-            **kwargs: Keyword arguments to set as attributes
+            **kwargs: Keyword arguments to set as instance attributes.
+                Common attributes include func (function reference),
+                name (process name), args (list of positional arguments),
+                kwargs (dict of keyword arguments), timedelay (delay before
+                execution), maxtime (maximum execution time), needSSH
+                (whether SSH is required).
+
+        Example::
+
+            proc = processDescription(func=my_func, args=[1, 2, 3])
         """
         self.func: Optional[Any] = None
         self.name: str = ''
@@ -68,35 +103,59 @@ class processDescription:
 
 
 class HowtoStopNicely:
-    """Class to catch signals and trigger the instantiating process to exit.
-
-    Takes no arguments, but contains a few parameters to help pass
-    the process information around.
-
-    When ``SIGHUP``, ``SIGINT``, or ``SIGTERM`` is issued, :func:`signal_handler`
-    will be called which will set ``halt`` to True.
-
-    .. warning::
-        It is the instantiating process' problem to periodically check if
-        ``halt`` has been set to True and to act accordingly.
-
+    """Signal handler for graceful process termination.
+    
+    This class sets up signal handlers to catch termination signals
+    (SIGHUP, SIGINT, SIGTERM) and sets a flag that allows the main
+    process to exit cleanly. It's designed for long-running daemon
+    processes that need to shut down gracefully.
+    
+    The class catches the following signals:
+        - SIGHUP: Hangup signal (not available on Windows)
+        - SIGINT: Interrupt signal (Ctrl+C)
+        - SIGTERM: Termination signal
+    
+    Warning:
+        The instantiating process must periodically check the ``halt``
+        attribute and exit when it becomes True. The signal handler
+        only sets the flag; it does not force termination.
+    
     Attributes:
-        pidfile: String containing the path to the active PID sentinel file.
-            Defaults to None and must be set after the class is inited.
-        halt: Bool representing whether the calling function should stop
-            (== True) or continue onwards (== False).
-
-    .. note::
-        ``kill PID`` will issue ``SIGTERM``, and this will handle it
-        gracefully so a clean start is possible.
-
-        ``kill -9`` will issue ``SIGKILL`` and can never be caught.
-        The logic in :func:`dataservants.utils.pids.check_if_running`
-        should let the process start again, though.
+        pidfile: Path to the PID sentinel file. Must be set after
+            initialization. Defaults to None.
+        halt: Boolean flag indicating whether termination has been
+            requested. Check this in your main loop. Defaults to False.
+    
+    Note:
+        - ``kill PID`` sends SIGTERM, which is caught gracefully
+        - ``kill -9`` (SIGKILL) cannot be caught and will force
+          immediate termination
+        - On Windows, SIGHUP is not available and will be skipped
+    
+    Example:
+        import time
+        from ligmos.utils.common import HowtoStopNicely
+        
+        runner = HowtoStopNicely()
+        runner.pidfile = '/tmp/mypid.pid'
+        
+        while not runner.halt:
+            # Do work
+            time.sleep(1)
+        
+        # Clean shutdown
+        print("Shutting down gracefully...")
     """
 
     def __init__(self) -> None:
-        """Initialize signal handlers for graceful process termination."""
+        """Initialize signal handlers for graceful process termination.
+        
+        Registers signal handlers for SIGHUP, SIGINT, and SIGTERM.
+        On Windows, SIGHUP registration is skipped as it's not available.
+        
+        Example:
+            runner = HowtoStopNicely()
+        """
         # Set up signal handling before anything else!
         self.pidfile: Optional[str] = None
         self.halt: bool = False

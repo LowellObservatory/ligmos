@@ -10,15 +10,31 @@
 
 """Astronomical calculations and observing utilities.
 
-This module provides astronomical calculations for observing,
-including sun position, airmass, and observing site management.
+This module provides astronomical calculations for observatory operations,
+including sun and moon positions, rise/set times, and observing site
+management. It wraps the PyEphem library for precise astronomical
+computations.
 
 Note:
-    Requires the 'ephem' package for astronomical calculations.
+    Requires the 'ephem' package (PyEphem) for astronomical calculations.
+    Install with: pip install ephem
 
 Classes:
-    observingSite: Observing site location and parameters
-    solarsystemAngles: Solar system object calculations
+    observingSite: Encapsulates observing site location and parameters
+    solarsystemAngles: Computes sun and moon positions and events
+
+Example:
+    from ligmos.utils.ephemera import observingSite
+    
+    # Create observing site for Lowell Discovery Telescope
+    site = observingSite('ldt')
+    
+    # Get sun position
+    sun_alt = site.sunmoon.sun_alt
+    sunrise = site.sunmoon.sunrise
+    
+    # Convert to pandas DataFrame
+    df = site.toPandasDataFrame()
 """
 
 
@@ -32,23 +48,43 @@ class observingSite:
     """Observing site location and astronomical parameters.
     
     Represents a specific observatory location with pre-configured
-    coordinates and elevation. Automatically calculates sun and moon
-    positions for the site.
+    geographic coordinates and elevation. Automatically calculates
+    sun and moon positions, rise/set times, and other astronomical
+    events for the site.
+    
+    Predefined sites:
+        - 'ldt' or 'dlt': Lowell Discovery Telescope (34.7443N, 111.4223W)
+        - 'mesa': Anderson Mesa (35.0969N, 111.5358W)
+        - 'marshill': Mars Hill, Flagstaff (35.2030N, 111.6649W)
     
     Attributes:
-        eObserver: ephem.Observer instance for the site
-        sunmoon: solarsystemAngles instance with calculated positions
+        eObserver: ephem.Observer instance configured for the site
+        sunmoon: solarsystemAngles instance with current sun/moon data
+    
+    Example:
+        site = observingSite('ldt')
+        print(f"Sun altitude: {site.sunmoon.sun_alt:.2f} degrees")
     """
     
     def __init__(self, sitename='ldt'):
         """Initialize observing site with predefined location.
         
+        Creates an ephem.Observer for the specified site and calculates
+        initial sun and moon positions.
+        
         Args:
-            sitename: Site identifier. Options: 'dlt', 'ldt', 'mesa',
-                'marshill'. Defaults to 'ldt'
+            sitename: Site identifier string. Valid options are:
+                - 'ldt' or 'dlt': Lowell Discovery Telescope
+                - 'mesa': Anderson Mesa
+                - 'marshill': Mars Hill, Flagstaff
+                Defaults to 'ldt'
         
         Raises:
-            NotImplementedError: If sitename is not recognized
+            NotImplementedError: If sitename is not a recognized site
+        
+        Example:
+            ldt_site = observingSite('ldt')  # Lowell Discovery Telescope
+            mesa_site = observingSite('mesa')  # Anderson Mesa
         """
         self.eObserver = None
         self.sunmoon = None
@@ -88,15 +124,26 @@ class observingSite:
             raise NotImplementedError
 
     def toPandasDataFrame(self):
-        """Convert site data to a pandas DataFrame.
+        """Convert astronomical data to a pandas DataFrame.
         
-        Creates a DataFrame with sun/moon observation data indexed
-        by UTC timestamp.
+        Packages current sun and moon observation data into a pandas
+        DataFrame indexed by UTC timestamp. Useful for time-series
+        analysis and archival storage.
         
         Returns:
-            pandas.DataFrame: DataFrame with columns: sun, sunrise,
-                nextsunrise, sunset, nextsunset, sun_dms, moon_dms,
-                moonphase
+            pandas.DataFrame: DataFrame with columns:
+                - sunrise: Current sunrise time
+                - nextsunrise: Next sunrise time
+                - sunset: Current sunset time
+                - nextsunset: Next sunset time
+                - sun_dms: Sun position (degrees/minutes/seconds)
+                - moon_dms: Moon position (degrees/minutes/seconds)
+                - moonphase: Moon phase (0.0 to 1.0)
+        
+        Example:
+            site = observingSite('ldt')
+            df = site.toPandasDataFrame()
+            print(df.columns)
         """
         colNames = ['sunrise', 'nextsunrise',
                     'sunset', 'nextsunset',
@@ -120,31 +167,50 @@ class observingSite:
 class solarsystemAngles:
     """Solar system object position calculations.
     
-    Computes astronomical positions and events for sun and moon
-    relative to an observing site.
+    Computes astronomical positions, rise/set times, and other events
+    for the sun and moon relative to a specific observing site. Uses
+    the PyEphem library for precise astronomical calculations.
     
     Attributes:
         site: ephem.Observer instance for the observation location
-        sun: ephem.Sun instance
+        sun: ephem.Sun instance for calculations
         sun_alt: Sun altitude in degrees
         sun_dms: Sun position as degrees/minutes/seconds string
-        sunrise: Current sunrise time
-        nextsunrise: Next sunrise time
-        sunset: Current sunset time
-        nextsunset: Next sunset time
-        moon: ephem.Moon instance
+        sunrise: Most recent sunrise time (UTC)
+        nextsunrise: Next sunrise time (UTC)
+        sunset: Most recent sunset time (UTC)
+        nextsunset: Next sunset time (UTC)
+        moon: ephem.Moon instance for calculations
         moon_alt: Moon altitude in degrees
         moon_dms: Moon position as degrees/minutes/seconds string
-        moonphase: Moon phase (0-1)
+        moonphase: Moon phase as fraction (0.0=new, 1.0=full)
+    
+    Example:
+        import ephem
+        site = ephem.Observer()
+        site.lat = '34.7443'
+        site.lon = '-111.4223'
+        
+        angles = solarsystemAngles(site)
+        print(f"Moon phase: {angles.moonphase:.2f}")
     """
     
     def __init__(self, obssite, autocalc=True):
         """Initialize solar system calculations for an observing site.
         
+        Sets up sun and moon objects and optionally computes initial
+        positions and events.
+        
         Args:
-            obssite: ephem.Observer instance for the location
-            autocalc: Whether to automatically calculate positions.
-                Defaults to True
+            obssite: ephem.Observer instance defining the observation
+                location with latitude, longitude, and elevation
+            autocalc: Whether to automatically calculate sun and moon
+                positions on initialization. Defaults to True
+        
+        Example:
+            observer = ephem.Observer()
+            observer.lat = '34.7443'
+            angles = solarsystemAngles(observer)  # Auto-calculates
         """
         self.site = obssite
 
@@ -168,8 +234,23 @@ class solarsystemAngles:
     def updateSunInfo(self):
         """Update sun position and event times for the observing site.
         
-        Computes current sun altitude, rise/set times, and next
-        rise/set events using the ephem library.
+        Recomputes the sun's current altitude, azimuth, rise time,
+        set time, and next rise/set events based on the observer's
+        current date/time and location.
+        
+        Updates:
+            - sun_alt: Sun altitude in degrees
+            - sun_dms: Sun position as DMS string
+            - sunrise: Most recent sunrise time
+            - nextsunrise: Next sunrise time
+            - sunset: Most recent sunset time
+            - nextsunset: Next sunset time
+        
+        Example:
+            import datetime
+            site = observingSite('ldt')
+            site.eObserver.date = datetime.datetime.utcnow()
+            site.sunmoon.updateSunInfo()
         """
         self.sun.compute(self.site)
         self.sun_alt = np.degrees(self.sun.alt)
@@ -182,7 +263,18 @@ class solarsystemAngles:
     def updateMoonInfo(self):
         """Update moon position and phase for the observing site.
         
-        Computes current moon altitude and phase using the ephem library.
+        Recomputes the moon's current altitude, azimuth, and phase
+        based on the observer's current date/time and location.
+        
+        Updates:
+            - moon_alt: Moon altitude in degrees
+            - moon_dms: Moon position as DMS string
+            - moonphase: Moon phase (0.0 = new, 1.0 = full)
+        
+        Example:
+            site = observingSite('ldt')
+            site.sunmoon.updateMoonInfo()
+            print(f"Moon phase: {site.sunmoon.moonphase:.2f}")
         """
         self.moon.compute(self.site)
         self.moon_alt = np.degrees(self.moon.alt)
