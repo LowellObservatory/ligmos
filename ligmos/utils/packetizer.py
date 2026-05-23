@@ -8,7 +8,6 @@
 #
 #  @author: rhamilton
 
-from __future__ import division, print_function, absolute_import
 
 import sys
 import datetime as dt
@@ -16,9 +15,17 @@ import datetime as dt
 
 def makeInfluxPacket(meas='', ts=dt.datetime.utcnow(), tags=None,
                      fields=None, debug=False):
-    """
-    Makes an InfluxDB styled packet given the measurement name, metadata tags,
-    and actual fields/values to put into the database
+    """Construct InfluxDB data packet.
+
+    Args:
+        meas: Measurement name. Defaults to ''
+        ts: Timestamp. Defaults to current UTC time
+        tags: Tags dictionary. Defaults to None
+        fields: Fields dictionary. Defaults to None
+        debug: Debug flag. Defaults to False
+
+    Returns:
+        Constructed packet dictionary
     """
     packet = {}
     if tags is None:

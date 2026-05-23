@@ -8,7 +8,6 @@
 #
 #  @author: rhamilton
 
-from __future__ import division, print_function, absolute_import
 
 import re
 import glob
@@ -16,6 +15,7 @@ import fnmatch
 
 from shutil import rmtree
 from os.path import basename, exists, expanduser, join, isdir
+
 try:
     from os import walk, statvfs, remove, makedirs, listdir
 except ImportError:
@@ -28,7 +28,18 @@ from . import dateutils as dstuff
 
 def getDirListing(loc, window=2, oldest=7300, dirmask="[0-9]{8}.*",
                   comptype='newer', debug=False):
-    """
+    """Get directory listing with age filtering.
+
+    Args:
+        loc: Directory location
+        window: Time window. Defaults to 2
+        oldest: Oldest age in days. Defaults to 7300
+        dirmask: Directory mask pattern. Defaults to "[0-9]{8}.*"
+        comptype: Comparison type. Defaults to 'newer'
+        debug: Debug flag. Defaults to False
+
+    Returns:
+        Directory listing filtered by age
     """
     # Regular expression for the format of a data directory
     #   [0-9] == any number from 0-9

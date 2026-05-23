@@ -8,7 +8,6 @@
 #
 #  @author: rhamilton
 
-from __future__ import division, print_function, absolute_import
 
 import time
 import numpy as np
@@ -18,7 +17,13 @@ from . import multialarm
 
 
 def calcMedian(vals):
-    """
+    """Calculate median of ping values.
+
+    Args:
+        vals: Array of ping values
+
+    Returns:
+        Median value or -9999 if all NaN
     """
     # print("Pings:", vals)
     if all(np.isnan(vals)):

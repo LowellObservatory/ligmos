@@ -8,12 +8,17 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Date and time utilities.
 
-Further description.
+This module provides date/time parsing, formatting, and calculation
+functions for the ligmos package.
+
+Functions:
+    dateDiff: Calculate date difference
+    strToDate: Convert string to datetime
+    getFilenameAgeDiff: Get age difference from filename
 """
 
-from __future__ import division, print_function, absolute_import
 
 import datetime as dt
 from os.path import basename

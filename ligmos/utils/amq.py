@@ -8,12 +8,37 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""ActiveMQ message broker integration utilities.
 
-Further description.
+This module provides a comprehensive interface to Apache ActiveMQ message
+brokers using the STOMP protocol. It includes connection management,
+topic subscription, message publishing, and connection health monitoring.
+
+Classes:
+    amqHelper: Main class for broker connection and message operations
+
+Functions:
+    setupAMQBroker: Create and configure a broker connection
+    checkSingleConnection: Verify and maintain a single broker connection
+    checkConnections: Verify and maintain multiple broker connections
+    gatherTopics: Extract topics from configuration objects
+    getAllTopics: Collect all topics from a configuration
+    checkTopic: Normalize topic strings with proper prefixes
+    disconnectAll: Clean shutdown of all broker connections
+
+Example:
+    from ligmos.utils.amq import amqHelper
+    
+    # Connect to broker and subscribe to topics
+    broker = amqHelper('localhost', topics=['/topic/mytopic'])
+    
+    # Publish a message
+    broker.publish('/topic/mytopic', 'Hello, World!')
+    
+    # Clean shutdown
+    broker.disconnect()
 """
 
-from __future__ import division, print_function, absolute_import
 
 import secrets
 
@@ -23,10 +48,39 @@ from . import classes
 from . import amqListeners as amql
 
 
-class amqHelper():
+class amqHelper:
+    """ActiveMQ message broker helper class.
+    
+    Provides connection management, subscription handling, and message
+    publishing/subscribing capabilities for ActiveMQ brokers using STOMP.
+    
+    Attributes:
+        host: Broker hostname
+        port: Broker port (default: 61613)
+        topics: List of topics to subscribe to
+        baseid: Base identifier for subscriptions
+        user: Username for authentication
+        password: Password for authentication
+        protocol: STOMP protocol version
+        conn: STOMP connection object
+    """
+    
     def __init__(self, default_host, topics=None, user=None, passw=None,
-                 port=61613, baseid='ligmos', connect=True, listener=None,
-                 protocol=None):
+            port=61613, baseid='ligmos', connect=True, listener=None,
+            protocol=None):
+        """Initialize amqHelper with broker connection parameters.
+        
+        Args:
+            default_host: Default broker hostname
+            topics: List of topics to subscribe to. Defaults to None
+            user: Username for authentication. Defaults to None
+            passw: Password for authentication. Defaults to None
+            port: Broker port. Defaults to 61613
+            baseid: Base identifier for subscriptions. Defaults to 'ligmos'
+            connect: Whether to connect immediately. Defaults to True
+            listener: Custom listener instance. Defaults to None
+            protocol: STOMP protocol version. Defaults to None
+        """
         self.host = default_host
         self.port = port
         self.topics = topics
@@ -54,10 +108,24 @@ class amqHelper():
             self.conn = None
 
     def connect(self, listener=None, subscribe=True):
-        """
+        """Establish connection to the ActiveMQ broker.
+        
+        Attempts to connect using the configured protocol version (stomp10,
+        stomp11, or latest). Sets up the listener if provided and optionally
+        subscribes to configured topics.
+        
+        Args:
+            listener: Custom listener instance. Defaults to None
+            subscribe: Whether to subscribe to topics after connecting.
+                Defaults to True
+        
+        Raises:
+            stomp.exception.NotConnectedException: If connection fails
+            stomp.exception.ConnectFailedException: If connection attempt fails
+            stomp.exception.StompException: For other STOMP-related errors
         """
         # TODO:
-        #   Put a timer on connection
+        # Put a timer on connection
 
         try:
             print("Connecting to %s" % (self.host))
@@ -118,19 +186,29 @@ class amqHelper():
             print(str(type(err)))
 
     def disconnect(self):
-        """
+        """Disconnect from the ActiveMQ broker.
+        
+        Closes the active STOMP connection if one exists.
         """
         if self.conn is not None:
             self.conn.disconnect()
             print("Disconnected from %s" % (self.host))
 
     def subscribe(self, topic=None):
-        """
-        NOTE: This is the method of the amqHelper class!  Not the STOMP one!
-
-        If given a topic argument, subscribe to just that one.
-        If it's not given, check for anything to subscribe to in
-        the self.topics property.  It's one, or the other. NOT BOTH.
+        """Subscribe to ActiveMQ topics.
+        
+        Subscribes to a single topic or to all topics configured in
+        self.topics. Uses the STOMP protocol's native subscribe method
+        with automatically generated subscription IDs.
+        
+        Note:
+            This is the amqHelper class method, not the STOMP library method.
+            If topic is provided, subscribes only to that topic. Otherwise
+            subscribes to topics in self.topics. Does not do both simultaneously.
+        
+        Args:
+            topic: Single topic string to subscribe to, or None to use
+                self.topics. Defaults to None
         """
         if topic is not None:
             sub = topic
@@ -158,11 +236,18 @@ class amqHelper():
                         self.conn.subscribe(tstr, tid)
 
     def publish(self, dest, message, mtype='text', replyto=None, debug=True):
-        """
-        TODO:
-        What are the accepted values for 'amq-msg-type' and
-        do we need to worry at all about them?
-        No clue currently.
+        """Publish a message to an ActiveMQ topic.
+        
+        Sends a message to the specified destination topic with optional
+        reply-to addressing. The message type header is set according to
+        the mtype parameter.
+        
+        Args:
+            dest: Destination topic name (will be prefixed with /topic/ if needed)
+            message: Message body to send
+            mtype: Message type for 'amq-msg-type' header. Defaults to 'text'
+            replyto: Optional reply-to topic for responses. Defaults to None
+            debug: Whether to print message details after sending. Defaults to True
         """
 
         topic = checkTopic(dest)
@@ -182,7 +267,19 @@ class amqHelper():
 
 
 def setupAMQBroker(cblk, topics, baseid='ligmos', listener=None):
-    """
+    """Set up an ActiveMQ broker connection.
+    
+    Creates and configures an amqHelper instance for connecting to an
+    ActiveMQ broker, handling protocol version detection and listener setup.
+    
+    Args:
+        cblk: Configuration block with broker connection details
+        topics: List of topics to subscribe to
+        baseid: Base identifier for subscriptions. Defaults to 'ligmos'
+        listener: Custom listener instance. Defaults to None
+    
+    Returns:
+        amqHelper: Configured connection helper instance
     """
     # ActiveMQ connection checker
     conn = None
@@ -238,12 +335,23 @@ def setupAMQBroker(cblk, topics, baseid='ligmos', listener=None):
 
 
 def checkSingleConnection(broker, subscribe=True):
-    """
-    This is intended to be inside of some loop structure.
-    It's primarily used for checking whether the connection to the ActiveMQ
-    broker is still valid, and, if it was killed (set to None) because the
-    heartbeat failed, attempt to both reconnect and resubscribe to the
-    topics.
+    """Check and maintain a single ActiveMQ broker connection.
+    
+    Monitors the health of an ActiveMQ connection and attempts automatic
+    reconnection if the connection is lost or the heartbeat fails. Typically
+    used within monitoring loops to ensure continuous broker connectivity.
+    
+    Args:
+        broker: List containing [amqHelper instance, listener instance]
+        subscribe: Whether to resubscribe to topics on reconnection.
+            Defaults to True
+    
+    Returns:
+        list: Updated broker list with reconnected amqHelper if needed
+    
+    Example:
+        broker = [conn, listener]
+        broker = checkSingleConnection(broker)
     """
     connChecking = broker[0]
     thisListener = broker[1]
@@ -266,12 +374,25 @@ def checkSingleConnection(broker, subscribe=True):
 
 
 def checkConnections(amqbrokers, quiet=True, subscribe=True):
-    """
-    This is intended to be inside of some loop structure.
-    It's primarily used for checking whether the connection to the ActiveMQ
-    broker is still valid, and, if it was killed (set to None) because the
-    heartbeat failed, attempt to both reconnect and resubscribe to the
-    topics.
+    """Check and maintain multiple ActiveMQ broker connections.
+    
+    Iterates through a dictionary of ActiveMQ broker connections and checks
+    their health. Attempts automatic reconnection for any failed connections.
+    Designed for use in monitoring loops with multiple broker connections.
+    
+    Args:
+        amqbrokers: Dictionary mapping broker names to lists of
+            [amqHelper instance, listener instance]
+        quiet: Suppress status messages if True. Defaults to True
+        subscribe: Whether to resubscribe to topics on reconnection.
+            Defaults to True
+    
+    Returns:
+        dict: Updated amqbrokers dictionary with reconnected instances
+    
+    Example:
+        amqbrokers = {'broker1': [conn1, listener1], 'broker2': [conn2, listener2]}
+        amqbrokers = checkConnections(amqbrokers)
     """
     for bconn in amqbrokers:
         # From above, amqbrokers is a dict with values that are a list of
@@ -297,10 +418,25 @@ def checkConnections(amqbrokers, quiet=True, subscribe=True):
 
 
 def gatherTopics(iobj, queuerole=None):
-    """
-    The actual workhorse function that checks the actual topics, which
-    can be in different attributes depending on the exact type of object
-    that we're dealing with (e.g. brokerCommandingTarget vs. snoopTarget)
+    """Extract ActiveMQ topics from a configuration object.
+    
+    Determines which topics to subscribe to based on the type of
+    configuration object provided. Different target types store
+    topic information in different attributes, and this function
+    handles the extraction logic for each type.
+    
+    Args:
+        iobj: Configuration object (brokerCommandingTarget,
+            instrumentDeviceTarget, sneakyTarget, or snoopTarget)
+        queuerole: For brokerCommandingTarget, specifies 'client' or
+            'server' to determine which topic to use. Defaults to None
+    
+    Returns:
+        list: List of topic strings to subscribe to
+    
+    Raises:
+        ValueError: If queuerole is required but not provided for
+            brokerCommandingTarget objects
     """
     topics = []
     if isinstance(iobj, classes.brokerCommandingTarget):
@@ -338,11 +474,25 @@ def gatherTopics(iobj, queuerole=None):
 
 
 def getAllTopics(config, comm, queuerole=None):
-    """
-    Given a parsed configuration and common set of stuff, search thru
-    the former looking for any/all ActiveMQ broker topics and return them
-    to the caller, organized by broker tag. This makes our
-    connection/reconnection/subscription logic waaaaayy easier
+    """Collect all ActiveMQ topics from a configuration.
+    
+    Scans through a parsed configuration and extracts all ActiveMQ
+    broker topics, organizing them by broker tag. This consolidated
+    view simplifies connection management and subscription logic for
+    multi-broker setups.
+    
+    Args:
+        config: Parsed configuration object containing target definitions
+        comm: Common configuration block with broker definitions
+        queuerole: Queue role for brokerCommandingTarget objects.
+            Defaults to None
+    
+    Returns:
+        dict: Dictionary mapping broker tags to lists of unique topics
+    
+    Example:
+        topics = getAllTopics(config, comm)
+        # Returns: {'broker1': ['/topic/topic1', '/topic/topic2'], ...}
     """
     amqtopics = {}
     alltopics = []
@@ -396,9 +546,23 @@ def getAllTopics(config, comm, queuerole=None):
 
 
 def checkTopic(tpc):
-    """
-    If the ActiveMQ topic string doesn't start with /topic/ it'll fail!
-        This adds it if it's not already there.
+    """Ensure topic string has proper ActiveMQ prefix.
+    
+    Validates and normalizes ActiveMQ topic strings by ensuring they
+    start with the required '/topic/' or '/queue/' prefix. If neither
+    prefix is present, adds '/topic/' by default.
+    
+    Args:
+        tpc: Topic string to validate and normalize
+    
+    Returns:
+        str: Topic string with appropriate prefix
+    
+    Example:
+        >>> checkTopic('mytopic')
+        '/topic/mytopic'
+        >>> checkTopic('/queue/myqueue')
+        '/queue/myqueue'
     """
     if not tpc.lower().startswith('/topic/') or \
        not tpc.lower().startswith('/queue/'):
@@ -414,8 +578,17 @@ def checkTopic(tpc):
 
 
 def disconnectAll(amqbrokers):
-    """
-    A helpful cleanup routine
+    """Disconnect from all ActiveMQ brokers.
+    
+    Gracefully disconnects from all brokers in the provided dictionary.
+    Useful for cleanup during application shutdown or error recovery.
+    
+    Args:
+        amqbrokers: Dictionary mapping broker names to lists of
+            [amqHelper instance, listener instance]
+    
+    Example:
+        disconnectAll(amqbrokers)  # Clean shutdown
     """
     for bconn in amqbrokers:
         # From above, amqbrokers is a dict with values that are a list of

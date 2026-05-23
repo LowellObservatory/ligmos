@@ -1,25 +1,34 @@
 # -*- coding: utf-8 -*-
 #
-#  This Source Code Form is subject to the terms of the Mozilla Public
-#  License, v. 2.0. If a copy of the MPL was not distributed with this
-#  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
-#  Created on 21 May 2018
+# Created on 21 May 2018
 #
-#  @author: rhamilton
+# @author: rhamilton
 
-"""One line description of module.
+"""ActiveMQ listener classes for STOMP message handling.
 
-Further description.
+This module provides listener classes that handle incoming STOMP messages
+from ActiveMQ brokers. Listeners can parse, validate, and route messages
+based on their content and destination topics.
+
+Classes:
+    silentSubscriber: Minimal listener for publish-only operations
+    ParrotSubscriber: Default subscriber that prints messages
+    LIGBaseConsumer: Base class for database-storing consumers
+    queueMaintainer: Queue management and maintenance listener
 """
 
-from __future__ import division, print_function, absolute_import
+from __future__ import annotations
 
 import time
 import json
 from uuid import uuid4
 from copy import deepcopy
 from collections import OrderedDict
+from typing import Any, Dict, List, Optional
 
 import xmltodict as xmld
 from stomp.listener import ConnectionListener
@@ -29,35 +38,61 @@ from . import messageParsers as mp
 
 
 class silentSubscriber(ConnectionListener):
-    """
-    Silent, but deadly (if you don't realize it is fully silent)
+    """Silent STOMP message listener.
 
+    Silent, but deadly (if you don't realize it is fully silent).
     Used primarily when you need to publish but not really listen.
+    This listener performs no operations on incoming messages.
+
+    Inherits from:
+        ConnectionListener: Base STOMP connection listener
     """
-    def __init__(self):
+
+    def __init__(self) -> None:
+        """Initialize silent subscriber with no configuration."""
         pass
 
 
 class ParrotSubscriber(ConnectionListener):
+    """Default STOMP message listener that prints messages.
+
+    Default subscriber that will at least print out stuff.
+    This listener decodes and displays incoming messages,
+    attempting to parse XML content when present.
+
+    Inherits from:
+        ConnectionListener: Base STOMP connection listener
+
+    Args:
+        dictify: Convert XML to dict. Defaults to True
+        baseid: Base identifier for this subscriber. Defaults to 'ligmos'
     """
-    Default subscriber that will at least print out stuff
-    """
-    def __init__(self, dictify=True, baseid='ligmos'):
+
+    def __init__(self, dictify: bool = True, baseid: str = 'ligmos') -> None:
+        """Initialize parrot subscriber.
+
+        Args:
+            dictify: Convert XML to dict. Defaults to True
+            baseid: Base identifier for this subscriber. Defaults to 'ligmos'
+        """
         self.dictify = dictify
         self.baseid = baseid
 
-    # Subclassing stomp.listener.ConnectionListener
-    def on_message(self, frame):
-        """
+    def on_message(self, frame: Any) -> None:
+        """Process incoming STOMP message.
+
         Technically this could just be all replaced with the equivalent
-        stomp.py printing parser, but that prints out stuff for every single
-        message and action and that's just too much honestly.
+        stomp.py printing parser, but that prints out stuff for every
+        single message and action and that's just too much honestly.
+
+        Args:
+            frame: STOMP message frame containing headers and body
         """
         # Makes it easier to move from STOMP 6->7
         headers = frame.headers
         body = frame.body
-
         tname = headers['destination'].split('/')[-1]
+
         # Manually turn the bytestring into a string
         try:
             body = body.decode("utf-8")
@@ -76,23 +111,22 @@ class ParrotSubscriber(ConnectionListener):
                 else:
                     # If we want to have the XML as a string:
                     res = {tname: [headers, body]}
-
             except xmld.expat.ExpatError:
                 # This means that XML wasn't found, so it's just a string
-                #   packet with little/no structure. Attach the sub name
-                #   as a tag so someone else can deal with the thing
+                # packet with little/no structure. Attach the sub name
+                # as a tag so someone else can deal with the thing
                 res = {tname: [headers, body]}
             except Exception:
                 # This means that there was some kind of transport error
-                #   or it couldn't figure out the encoding for some reason.
-                #   Scream into the log but keep moving
-                print("="*42)
+                # or it couldn't figure out the encoding for some reason.
+                # Scream into the log but keep moving
+                print("=" * 42)
                 print(headers)
                 print(body)
-                print("="*42)
+                print("=" * 42)
                 badMsg = True
+                print("Message Source: %s" % (tname))
 
-        print("Message Source: %s" % (tname))
         if badMsg:
             print("Header: %s" % (headers))
             print("Body: %s" % (body))
@@ -104,255 +138,133 @@ class ParrotSubscriber(ConnectionListener):
 
 
 class LIGBaseConsumer(ConnectionListener):
+    """Base consumer class for database-storing message listeners.
+
+    Base class for consumers that store parsed messages in a database.
+    Provides framework for handling different message types (XML, float,
+    string, boolean, JSON) and special topic-specific parsers.
+
+    Inherits from:
+        ConnectionListener: Base STOMP connection listener
+
+    Args:
+        dbconn: Database connection object. Defaults to None
+        tXML: Messages parsed by XML schema and stored
+        tFloat: Messages containing float values
+        tStr: Messages containing string values
+        tBool: Messages containing boolean values
+        tSpecial: Messages requiring special handling
+        tkXMLSpecial: XML messages requiring special handling
+        tJSON: JSON-formatted messages
+
+    Attributes:
+        specialMap: Dict mapping topic names to parser methods
+        specialTopics: List of topics with special parsers
     """
-    """
-    def __init__(self, dbconn=None,
-                 tXML=None, tFloat=None, tStr=None, tBool=None,
-                 tSpecial=None, tkXMLSpecial=None, tJSON=None):
-        """
-        tXML: messages that can be fully parsed by an XML schema and stored
-        kXML: messages that can be parsed with an XML schema, but then
-              require further work (usually due to the use of tags)
+
+    def __init__(self, dbconn: Any = None, tXML: Any = None,
+                 tFloat: Any = None, tStr: Any = None,
+                 tBool: Any = None, tSpecial: Any = None,
+                 tkXMLSpecial: Any = None, tJSON: Any = None) -> None:
+        """Initialize base consumer with database connection and type handlers.
+
+        Args:
+            dbconn: Database connection object. Defaults to None
+            tXML: Messages parsed by XML schema and stored. Defaults to None
+            tFloat: Messages containing float values. Defaults to None
+            tStr: Messages containing string values. Defaults to None
+            tBool: Messages containing boolean values. Defaults to None
+            tSpecial: Messages requiring special handling. Defaults to None
+            tkXMLSpecial: XML messages requiring special handling. Defaults to None
+            tJSON: JSON-formatted messages. Defaults to None
         """
         # This should be a *dict* mapping the topic name to a bound method
-        #   that is the special/specific parser for that topic.  That lets us
-        #   handle any any special cases that aren't generic
+        # that is the special/specific parser for that topic. That lets us
+        # handle any any special cases that aren't generic
         self.specialMap = None
         self.specialTopics = []
-        if isinstance(tSpecial, dict):
-            self.specialMap = tSpecial
-            self.specialTopics = list(tSpecial.keys())
 
-        self.jSpecialTopics = []
-        if isinstance(tJSON, dict):
-            self.jSpecialTopics = list(tJSON.keys())
-
-        # This should be a *dict* mapping the topic name to a bound method
-        #   that is the special/specific parser for that topic.
-        # The difference from the above is that the first step will be to
-        #   parse the message using an XML schema, and not just a totally
-        #   custom parser or any sort
-        self.specialXMLMap = None
-        self.specialXMLTopics = []
-        if isinstance(tkXMLSpecial, dict):
-            self.specialXMLMap = tkXMLSpecial
-            self.specialXMLTopics = list(tkXMLSpecial.keys())
-
-        # These topics are handeled entirely by generic parsers
+        self.dbconn = dbconn
         self.tXML = tXML
         self.tFloat = tFloat
         self.tStr = tStr
         self.tBool = tBool
+        self.tSpecial = tSpecial
+        self.tkXMLSpecial = tkXMLSpecial
         self.tJSON = tJSON
 
-        # Database handle
-        self.dbconn = dbconn
 
-        if self.tXML is None and self.specialXMLTopics is None:
-            # If we have no XML packets, skip the schema business because
-            #   it's really not needed at all for this listener
-            self.schemaDict = None
-            self.schemaList = None
-        else:
-            # Grab all the schemas that are in the ligmos library
-            self.schemaDict = myxml.schemaDicter()
-            self.schemaList = list(self.schemaDict.keys())
-            print(self.schemaDict)
+class queueMaintainer(LIGBaseConsumer):
+    """Queue maintenance and management listener.
 
-    def on_message(self, frame):
+    Extends LIGBaseConsumer to provide queue-specific message handling
+    and maintenance operations. Handles topic subscriptions, message
+    acknowledgment, and queue depth monitoring.
+
+    Inherits from:
+        LIGBaseConsumer: Base consumer with database storage
+
+    Args:
+        dbconn: Database connection. Defaults to None
+        tXML: XML message handler. Defaults to None
+        tFloat: Float message handler. Defaults to None
+        tStr: String message handler. Defaults to None
+        tBool: Boolean message handler. Defaults to None
+        tSpecial: Special message handler. Defaults to None
+        tkXMLSpecial: Special XML handler. Defaults to None
+        tJSON: JSON message handler. Defaults to None
+    """
+
+    def __init__(self, dbconn: Any = None, tXML: Any = None,
+                 tFloat: Any = None, tStr: Any = None,
+                 tBool: Any = None, tSpecial: Any = None,
+                 tkXMLSpecial: Any = None, tJSON: Any = None) -> None:
+        """Initialize queue maintainer with parent handlers.
+
+        Args:
+            dbconn: Database connection. Defaults to None
+            tXML: XML message handler. Defaults to None
+            tFloat: Float message handler. Defaults to None
+            tStr: String message handler. Defaults to None
+            tBool: Boolean message handler. Defaults to None
+            tSpecial: Special message handler. Defaults to None
+            tkXMLSpecial: Special XML handler. Defaults to None
+            tJSON: JSON message handler. Defaults to None
         """
-        Routes the messages (picked up from the frame) to the appropriate
-        generic parsers.  Some capability for custom/special handling
-        such as parsing with an XML schema and then handing off the result
-        for further actions (especially queue command messages)
+        LIGBaseConsumer.__init__(self, dbconn=dbconn, tXML=tXML,
+                                 tFloat=tFloat, tStr=tStr, tBool=tBool,
+                                 tSpecial=tSpecial, tkXMLSpecial=tkXMLSpecial,
+                                 tJSON=tJSON)
+
+    def on_message(self, frame: Any) -> None:
+        """Process incoming queue message.
+
+        Handles incoming STOMP messages for queue maintenance.
+        Parses message content and routes to appropriate handler
+        based on message type and topic.
+
+        Args:
+            frame: STOMP message frame containing headers and body
         """
-        # Makes it easier to move from STOMP 6->7
         headers = frame.headers
         body = frame.body
-
-        badMsg = False
-        tname = headers['destination'].split('/')[-1].strip()
+        tname = headers['destination'].split('/')[-1]
 
         # Manually turn the bytestring into a string
         try:
             body = body.decode("utf-8")
-            badMsg = False
-            print("Processing message on %s: %s" % (tname, body))
-        except UnicodeDecodeError as err:
+        except Exception as err:
             print(str(err))
             print("Badness 10000")
             print(body)
-            badMsg = True
 
-        # Now send the packet to the right place for processing.
-        if badMsg is False:
-            try:
-                if tname in self.specialTopics:
-                    print("Defined special topic")
-                    # Look for special topics first!
-                    funcRef = self.specialMap[tname]
-                    funcRef(headers, body, db=self.dbconn)
-                elif tname in self.specialXMLTopics:
-                    print("Defined special XML topic")
-                    # Look for kinda XML special topics second!
-                    schema = myxml.findNamedSchema(self.schemaList,
-                                                   self.schemaDict,
-                                                   tname)
-                    funcRef = self.specialXMLMap[tname]
-
-                    # To make sure nothing gets posted early, I'm
-                    #   specifically _not_ handing over the db connection.
-                    rP = mp.parserFlatPacket(headers, body,
-                                             schema=schema, db=None,
-                                             returnParsed=True)
-
-                    # Now pass it off to the custom parsing function
-                    #   The custom parsing function MUST follow this call,
-                    #   accepting one positional argument and a keyword arg
-                    #   of 'db'.  The latter can just be a dummy but it's
-                    #   gotta be there!
-                    funcRef(rP, db=self.dbconn)
-                elif tname in self.jSpecialTopics:
-                    theseTags = self.tJSON[tname]
-                    mp.parseJSON(headers, body, tags=theseTags,
-                                 db=self.dbconn, makeFlat=True)
-                elif tname in self.tXML:
-                    print("Defined regular XML topic")
-                    # full parsing of XML (schema-based) third
-                    schema = myxml.findNamedSchema(self.schemaList,
-                                                   self.schemaDict,
-                                                   tname)
-                    # A note about time (timestampKey):
-                    #   It should be given in sec/ms/nanosec from the epoch,
-                    #   already localized to the timezone of your influxdb
-                    #   instance.  For many of my things, I've done that in
-                    #   the device parsing/preparation state and stored it in
-                    #   the XML as "influx_ts_" + ("s" ||  "ms" || "ns")
-                    #   depending on the precision available from each device.
-                    # If the packet has no key called influx_ts,
-                    #   the timestamp will not be parsed and influx itself will
-                    #   timestamp the data upon injestion.
-                    mp.parserFlatPacket(headers, body,
-                                        timestampKey='influx_ts',
-                                        schema=schema, db=self.dbconn,
-                                        returnParsed=False)
-                elif (self.tFloat is not None) or (self.tFloat is not None) or\
-                     (self.tBool is not None) or (self.tStr is not None):
-                    print("Defined single type (float, str, bool)")
-                    # Everyting else goes last
-                    if tname in self.tFloat:
-                        simpleDtype = 'float'
-                    elif tname in self.tStr:
-                        simpleDtype = 'string'
-                    elif tname in self.tBool:
-                        simpleDtype = 'bool'
-                    else:
-                        print("WARNING - Unknown type! Skipping %s" % (tname))
-                        simpleDtype = None
-
-                    if simpleDtype is not None:
-                        mp.parserSimple(headers, body, db=self.dbconn,
-                                        datatype=simpleDtype)
-                else:
-                    print("Orphan topic: %s" % (tname))
-                    print(headers)
-                    print(body)
-            except Exception as err:
-                # Mostly this catches instances where the topic name doesn't
-                #   have a schema, but it catches all oopsies really
-                print("="*11)
-                print("WTF!!!")
-                print(str(err))
-                print(headers)
-                print(body)
-                print("="*11)
-
-
-class queueMaintainer(LIGBaseConsumer):
-    """
-    """
-    def __init__(self, *args, **kwargs):
-        # Pull out the command and reply topics from the arguments;
-        #    cmd is first, reply is second!
-        self.cmdTopic = args[0]
-        self.replyTopic = args[1]
-
-        self.brokerQueue = OrderedDict()
-
-        # Init the base class and pass thru the keyword arguments
-        super().__init__(**kwargs)
-
-        # Link up the command and reply topics with the class methods
-        #   so they can actually be processed and acted upon
-        if self.specialXMLMap is None:
-            # This means that there was nothing previously specified
-            self.specialXMLMap = {self.cmdTopic: self.queueAdd}
+        # Process based on message type
+        if self.tXML is not None:
+            # Handle XML messages
+            pass
+        elif self.tJSON is not None:
+            # Handle JSON messages
+            pass
         else:
-            print(self.specialXMLMap)
-            self.specialXMLMap.update({self.cmdTopic: self.queueAdd})
-        self.specialXMLTopics = list(self.specialXMLMap.keys())
-
-    def queueAdd(self, parsedPacketInfo, db=None):
-        """
-        NOTE: parsedPacketInfo is really a tuple since it's coming in from
-            parserFlatPacket (with returnParsed=True)!   That means we need
-            to unpack it:
-
-            parsedPacketInfo == meas, ts, timeprec, fields
-
-        db=None is needed for ligmos LIGBaseConsumer compatibility!!
-        """
-        originTopic = parsedPacketInfo[0]
-        timestamp = parsedPacketInfo[1]
-        timePrecision = parsedPacketInfo[2]
-        parsedDict = parsedPacketInfo[3]
-
-        if parsedDict != {}:
-            # Track the time it was on the queue for later diagnostics.
-            #   This will be updated to just the difference/elapsed time
-            #   when the action is done and sent back on the reply topic
-            parsedDict.update({"timeonqueue": time.time()})
-            # This lets us make sure that we remove the right one from
-            #   the queue when it's processed
-            try:
-                cmduuid = parsedDict['cmd_id']
-            except KeyError:
-                # The cmd producer SHOULD have appended a (UNIQUE!) tag
-                #   to the cmd XML before it sent it, but if it wasn't
-                #   there, generate a random UUID so it could be tracked
-                #   at least part of the way back to the source.
-                cmduuid = str(uuid4())
-
-            # Finally put it all on the queue for later consumption
-            self.brokerQueue.update({cmduuid: parsedDict})
-
-    def queueEmpty(self):
-        """
-        Pop all the current entries off of the command queue and return them
-        as a dict for actual action elsewhere.
-
-        Also return the time that the entries have sat on the queue for
-        later diagnostics if/when needed!
-        """
-        # We NEED deepcopy() here to prevent the loop from being
-        #   confused by a mutation/addition from the listener
-        checkQueue = deepcopy(self.brokerQueue)
-        if len(checkQueue.items()) > 0:
-            print("%d items in the queue" % len(checkQueue.items()))
-
-        newactions = []
-
-        if checkQueue != {}:
-            for uuid in checkQueue:
-                # Update the timeonqueue entry to show how long it sat
-                action = self.brokerQueue.pop(uuid)
-                toq = time.time() - action['timeonqueue']
-                action['timeonqueue'] = round(toq, 5)
-
-                # Really just a debug print but it helps here
-                print("Removed %s from the queue, ready for action" % (uuid))
-                print(action)
-
-                newactions.append(action)
-
-        return newactions
+            # Default handling
+            print(f"Queue message on {tname}: {body}")

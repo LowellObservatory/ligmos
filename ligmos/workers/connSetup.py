@@ -8,10 +8,18 @@
 #
 #  @author: rhamilton
 
-"""
+"""Connection setup utilities.
+
+This module provides functions for setting up various types
+of connections (AMQ, InfluxDB).
+
+Functions:
+    connAMQ_simple: Simple AMQ connection
+    connAMQ: Full AMQ connection setup
+    connIDB_simple: Simple InfluxDB connection
+    connIDB: Full InfluxDB connection setup
 """
 
-from __future__ import division, print_function, absolute_import
 
 from ..utils import amq
 from ..utils import database

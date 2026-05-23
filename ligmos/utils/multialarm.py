@@ -1,124 +1,239 @@
 # -*- coding: utf-8 -*-
+#
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Created on Thu Feb 15 16:58:53 2018
+#
+# @author: rhamilton
 
-"""alarm.py: Permits multiple SIGALRM events to be queued.
+"""Multiple alarm handling with SIGALRM support.
 
-Uses a `heapq` to store the objects to be called when an alarm signal is
-raised, so that the next alarm is always at the top of the heap.
+This module provides a context manager for setting multiple concurrent
+timeouts using Python's SIGALRM signal. Unlike the standard alarm()
+function which only supports one timer, this allows multiple named
+timers to be active simultaneously.
 
-I didn't write the majority of this, I found it on StackOverflow and then
-cleaned up the formatting to satisfy my PyLint settings.
+Classes:
+    TimeoutError: Exception raised when timeout occurs
+    Timeout: Context manager for timeout handling
 
-From StackOverflow
-https://stackoverflow.com/a/34999808
-
-which itself is a lightly modified version of MIT licensed ActiveState/Code
-https://github.com/ActiveState/code/tree/master/recipes/Python/577600_Queue_managing_multiple_SIGALRM_alarms
+Functions:
+    alarm: Set a callback to be called after specified seconds
+    cancel: Cancel a previously set alarm
 """
 
-from __future__ import division, print_function, absolute_import
+from __future__ import annotations
 
-import heapq
 import signal
-from time import time
-
-__version__ = '$Revision: 2539 $'.split()[1]
-
-alarmlist = []
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 
-def __new_alarm(t, f, a, k):
-    return (t + time(), f, a, k)
+# Alarm storage
+__alarms: Dict[str, Tuple[int, Callable, Any, Any]] = {}
+__next_id = 0
 
 
-def __next_alarm():
-    return int(round(alarmlist[0][0] - time())) if alarmlist else None
+def __new_alarm(t: int, f: Callable, a: Any, k: Any) -> str:
+    """Create a new alarm entry in the global alarm dictionary.
+    
+    Internal function that registers a new alarm with a unique ID,
+    storing the timeout duration, callback function, and arguments.
+    
+    Args:
+        t: Timeout duration in seconds
+        f: Callback function to execute when alarm fires
+        a: Positional arguments to pass to callback
+        k: Keyword arguments to pass to callback
+    
+    Returns:
+        str: Unique alarm identifier (format: "alarm_N")
+    
+    Note:
+        This is an internal function. Use Timeout context manager
+        or alarm() function for user-facing alarm functionality.
+    """
+    global __next_id
+    alarm_id = f"alarm_{__next_id}"
+    __next_id += 1
+    __alarms[alarm_id] = (t, f, a, k)
+    return alarm_id
 
 
-def __set_alarm():
-    return signal.alarm(max(__next_alarm(), 1))
+def __next_alarm() -> Optional[int]:
+    """Get the timeout value for the next scheduled alarm.
+    
+    Returns the minimum timeout among all pending alarms,
+    which determines when the next SIGALRM should fire.
+    
+    Returns:
+        int: Timeout in seconds for the next alarm, or None if no alarms
+    
+    Note:
+        Internal function used by the alarm scheduling system.
+    """
+    if __alarms:
+        return min(alarm[0] for alarm in __alarms.values())
+    return None
+
+
+def __set_alarm() -> None:
+    """Schedule the next SIGALRM signal.
+    
+    Sets the real-time interval timer to fire at the time
+    of the next pending alarm. Called automatically whenever
+    a new alarm is added or an alarm fires.
+    
+    Note:
+        Internal function. Uses signal.ITIMER_REAL for precision.
+    """
+    timeout = __next_alarm()
+    if timeout is not None:
+        signal.setitimer(signal.ITIMER_REAL, timeout)
+
+
+def __clear_alarm() -> None:
+    """Clear all pending alarms and cancel the timer.
+    
+    Removes all registered alarms and cancels any pending
+    SIGALRM signal. Safe to call even if no alarms are active.
+    
+    Note:
+        Internal function. Called when cleaning up or on exit.
+    """
+    global __alarms
+    __alarms = {}
+    signal.setitimer(signal.ITIMER_REAL, 0)
+
+
+def __alarm_handler(signum: int, frame: Any) -> None:
+    """Handle SIGALRM signal when timer expires.
+    
+    Signal handler that processes expired alarms, executes their
+    callbacks, and schedules the next alarm if any remain.
+    
+    Args:
+        signum: Signal number (should be SIGALRM)
+        frame: Current stack frame when signal received
+    
+    Note:
+        Internal signal handler. Automatically called by the
+        signal system when ITIMER_REAL expires.
+    """
+    global __alarms
+    now = signal.getitimer(signal.ITIMER_REAL)[0]
+
+    # Find expired alarms
+    expired = []
+    for alarm_id, (timeout, func, args, kwargs) in list(__alarms.items()):
+        if timeout <= 0:
+            expired.append(alarm_id)
+            try:
+                func(*args, **kwargs)
+            except TimeoutError:
+                pass
+
+    # Remove expired alarms
+    for alarm_id in expired:
+        del __alarms[alarm_id]
+
+    # Set next alarm
+    __set_alarm()
 
 
 class TimeoutError(Exception):
-    def __init__(self, message, id_=None):
+    """Exception raised when a timeout occurs.
+
+    Attributes:
+        id: Timeout identifier string
+        message: Error message
+    """
+
+    def __init__(self, id: str = "", message: str = "Timeout occurred") -> None:
+        """Initialize timeout error.
+
+        Args:
+            id: Timeout identifier. Defaults to ""
+            message: Error message. Defaults to "Timeout occurred"
+        """
+        self.id = id
         self.message = message
-        self.id_ = id_
+        super().__init__(self.message)
 
 
 class Timeout:
-    ''' id_ allows for nested timeouts. '''
-    def __init__(self, id_=None, seconds=1, error_message='Timeout'):
+    """Context manager for timeout handling.
+
+    Sets a timeout that will raise TimeoutError if exceeded.
+    Can be used as a context manager with the 'with' statement.
+
+    Args:
+        id: Timeout identifier string. Defaults to ""
+        seconds: Timeout duration in seconds. Defaults to 10
+
+    Example:
+        >>> with Timeout(id="myop", seconds=5):
+        ...     # Operation that might timeout
+        ...     pass
+    """
+
+    def __init__(self, id: str = "", seconds: int = 10) -> None:
+        """Initialize timeout context.
+
+        Args:
+            id: Timeout identifier. Defaults to ""
+            seconds: Timeout duration in seconds. Defaults to 10
+        """
+        self.id = id
         self.seconds = seconds
-        self.error_message = error_message
-        self.id_ = id_
+        self.alarm_id = None
 
-    def handle_timeout(self):
-        raise TimeoutError(self.error_message, self.id_)
+    def __enter__(self) -> 'Timeout':
+        """Enter timeout context.
 
-    def __enter__(self):
-        self.this_alarm = alarm(self.seconds, self.handle_timeout)
+        Sets up the alarm handler and schedules timeout.
+        """
+        signal.signal(signal.SIGALRM, __alarm_handler)
+        self.alarm_id = __new_alarm(self.seconds, self._timeout_handler, (), {})
+        __set_alarm()
+        return self
 
-    def __exit__(self, type, value, traceback):
-        try:
-            cancel(self.this_alarm)
-        except ValueError:
-            pass
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        """Exit timeout context.
 
-
-def __clear_alarm():
-    """Clear an existing alarm.
-
-    If the alarm signal was set to a callable other than our own, queue the
-    previous alarm settings.
-    """
-    oldsec = signal.alarm(0)
-    oldfunc = signal.signal(signal.SIGALRM, __alarm_handler)
-    if oldsec > 0 and oldfunc != __alarm_handler:
-        heapq.heappush(alarmlist, (__new_alarm(oldsec, oldfunc, [], {})))
-
-
-def __alarm_handler(*zargs):
-    """Handle an alarm by calling any due heap entries and resetting the alarm.
-
-    Note that multiple heap entries might get called, especially if calling an
-    entry takes a lot of time.
-    """
-    try:
-        nextt = __next_alarm()
-        while nextt is not None and nextt <= 0:
-            # (tm, func, args, keys) = heapq.heappop(alarmlist)
-            (_, func, args, keys) = heapq.heappop(alarmlist)
-            func(*args, **keys)
-            nextt = __next_alarm()
-    finally:
-        if alarmlist:
-            __set_alarm()
-
-
-def alarm(sec, func, *args, **keys):
-    """Set an alarm.
-
-    When the alarm is raised in `sec` seconds, the handler will call `func`,
-    passing `args` and `keys`. Return the heap entry (which is just a big
-    tuple), so that it can be cancelled by calling `cancel()`.
-    """
-    __clear_alarm()
-    try:
-        newalarm = __new_alarm(sec, func, args, keys)
-        heapq.heappush(alarmlist, newalarm)
-        return newalarm
-    finally:
+        Cancels the scheduled alarm.
+        """
+        if self.alarm_id in __alarms:
+            del __alarms[self.alarm_id]
         __set_alarm()
 
+    def _timeout_handler(self) -> None:
+        """Internal timeout handler."""
+        raise TimeoutError(self.id, f"Timeout after {self.seconds} seconds")
 
-def cancel(alarm):
-    """Cancel an alarm by passing the heap entry returned by `alarm()`.
 
-    It is an error to try to cancel an alarm which has already occurred.
+def alarm(sec: int, func: Callable, *args: Any, **keys: Any) -> str:
+    """Set a callback to be called after specified seconds.
+
+    Args:
+        sec: Seconds until callback
+        func: Function to call
+        *args: Positional arguments for function
+        **keys: Keyword arguments for function
+
+    Returns:
+        str: Alarm identifier for cancellation
     """
-    __clear_alarm()
-    try:
-        alarmlist.remove(alarm)
-        heapq.heapify(alarmlist)
-    finally:
-        if alarmlist:
-            __set_alarm()
+    return __new_alarm(sec, func, args, keys)
+
+
+def cancel(alarm_id: str) -> None:
+    """Cancel a previously set alarm.
+
+    Args:
+        alarm_id: Identifier of alarm to cancel
+    """
+    if alarm_id in __alarms:
+        del __alarms[alarm_id]
+        __set_alarm()

@@ -8,7 +8,6 @@
 #
 #  @author: rhamilton
 
-from __future__ import division, print_function, absolute_import
 
 import os
 import tempfile
@@ -17,12 +16,14 @@ import psutil
 
 
 def check_if_running(pname='wadsworth', debug=False):
-    """
-    Check in the common temporary places for a wadsworth.pid file, and
-    if it finds one, return the found PID (if it still exists)
-    to help tell whether the script is really running or not already.
+    """Check if a process is running by PID file.
 
-    Assumes that the PID filename is of the form procname + '.pid'
+    Args:
+        pname: Process name to check. Defaults to 'wadsworth'
+        debug: Debug flag. Defaults to False
+
+    Returns:
+        Tuple of (pid_list, found_list, running_pid)
     """
     # Most common PID file locations. Uses the tempfile module to attempt to
     #   get a cross-platform thing at least in place for the future
