@@ -92,7 +92,22 @@ def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
 
 
 def parseRsyncErr(errbuf):
-    """
+    """Extract error message from rsync stderr output.
+    
+    Parses rsync error output to extract the primary error message.
+    Handles both bytes and string input, decoding bytes as UTF-8.
+    
+    Args:
+        errbuf: rsync stderr output as bytes or string
+    
+    Returns:
+        str or None: Extracted error message, or None if no error found.
+            If rsync error format detected, returns the message.
+            Otherwise returns the first line of output.
+    
+    Example:
+        err = parseRsyncErr(b"rsync: failed to open 'file.txt'")
+        # Returns: "rsync: failed to open 'file.txt'"
     """
     # We're in Python 3 territory, so err.stderr is a bytestring!
     if isinstance(errbuf, bytes) is True:
@@ -114,7 +129,33 @@ def parseRsyncErr(errbuf):
 
 
 def parseRsyncStats(outbuf):
-    """
+    """Parse rsync statistics output into a dictionary.
+    
+    Extracts key statistics from rsync's --stats output, including
+    file counts, transfer sizes, and timing information.
+    
+    Args:
+        outbuf: rsync statistics output as bytes or string
+    
+    Returns:
+        dict: Dictionary with keys:
+            - nfiles: Number of files
+            - ncreated: Number of created files
+            - ndeleted: Number of deleted files
+            - nregxfered: Number of regular files transferred
+            - totsize: Total file size
+            - totxfersize: Total transferred file size
+            - literaldata: Literal data amount
+            - matchdata: Matched data amount
+            - flistsize: File list size
+            - flisttime: File list generation time
+            - flistxftertime: File list transfer time
+            - totsent: Total bytes sent
+            - totrecv: Total bytes received
+    
+    Example:
+        stats = parseRsyncStats(rsync_output)
+        print(f"Files transferred: {stats['nregxfered']}")
     """
     statusDict = {}
 

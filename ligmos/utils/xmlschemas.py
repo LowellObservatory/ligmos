@@ -22,7 +22,28 @@ import pkg_resources as pkgr
 
 
 def findNamedSchema(schemaList, schemaDict, tname):
-    """
+    """Find an XML schema by topic name.
+    
+    Searches for an XML schema definition matching the given topic name.
+    First attempts exact match in schemaDict, then falls back to prefix
+    matching across all available schemas.
+    
+    Args:
+        schemaList: List of available schema names
+        schemaDict: Dictionary mapping schema names to XMLSchema objects
+        tname: Topic name to search for
+    
+    Returns:
+        XMLSchema object if found, None otherwise
+    
+    Note:
+        If multiple schemas match the prefix, the first match is used
+        and a warning is printed. If no match is found, returns None.
+    
+    Example:
+        schema = findNamedSchema(schema_list, schema_dict, 'instrument.status')
+        if schema:
+            schema.validate(data)
     """
     print("schemaList: ", schemaList)
     print("schemaDict: ", schemaDict)
@@ -58,7 +79,29 @@ def findNamedSchema(schemaList, schemaDict, tname):
 
 
 def checkSchema(topicname, packageName="ligmos", basepath=None):
-    """
+    """Load and validate an XML schema for a topic.
+    
+    Loads an XML Schema Definition (XSD) file for validating messages
+    of a specific topic type. The schema file is expected to be located
+    in the package's schemas directory.
+    
+    Args:
+        topicname: Name of the topic (without .xsd extension)
+        packageName: Package containing the schema. Defaults to 'ligmos'
+        basepath: Optional custom base path for schemas. If None,
+            uses package resource path. Defaults to None
+    
+    Returns:
+        xmlschema.XMLSchema: Loaded schema object if successful,
+            None if schema file not found or invalid
+    
+    Raises:
+        xmlschema.XMLSchemaException: If schema file is malformed
+    
+    Example:
+        schema = checkSchema('instrument.status')
+        if schema:
+            schema.validate(message_data)
     """
     # Put together the expected schema name
     if basepath is None:
@@ -84,7 +127,25 @@ def checkSchema(topicname, packageName="ligmos", basepath=None):
 
 
 def checkSample(topicname, packageName="ligmos", basepath=None):
-    """
+    """Load an XML sample file for a topic.
+    
+    Reads an XML sample/instance file for a specific topic from the
+    package's sample directory. Useful for testing schema validation
+    or providing example data.
+    
+    Args:
+        topicname: Name of the topic (without .xml extension)
+        packageName: Package containing the sample. Defaults to 'ligmos'
+        basepath: Optional custom base path for samples. If None,
+            uses package resource path. Defaults to None
+    
+    Returns:
+        str: XML file contents as string, or empty string if not found
+    
+    Example:
+        sample_xml = checkSample('instrument.status')
+        if sample_xml:
+            schema.validate(sample_xml)
     """
     # Put together the expected schema name
     if basepath is None:

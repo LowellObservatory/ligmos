@@ -36,7 +36,24 @@ __next_id = 0
 
 
 def __new_alarm(t: int, f: Callable, a: Any, k: Any) -> str:
-    """Create new alarm entry."""
+    """Create a new alarm entry in the global alarm dictionary.
+    
+    Internal function that registers a new alarm with a unique ID,
+    storing the timeout duration, callback function, and arguments.
+    
+    Args:
+        t: Timeout duration in seconds
+        f: Callback function to execute when alarm fires
+        a: Positional arguments to pass to callback
+        k: Keyword arguments to pass to callback
+    
+    Returns:
+        str: Unique alarm identifier (format: "alarm_N")
+    
+    Note:
+        This is an internal function. Use Timeout context manager
+        or alarm() function for user-facing alarm functionality.
+    """
     global __next_id
     alarm_id = f"alarm_{__next_id}"
     __next_id += 1
@@ -45,28 +62,65 @@ def __new_alarm(t: int, f: Callable, a: Any, k: Any) -> str:
 
 
 def __next_alarm() -> Optional[int]:
-    """Get next alarm timeout value."""
+    """Get the timeout value for the next scheduled alarm.
+    
+    Returns the minimum timeout among all pending alarms,
+    which determines when the next SIGALRM should fire.
+    
+    Returns:
+        int: Timeout in seconds for the next alarm, or None if no alarms
+    
+    Note:
+        Internal function used by the alarm scheduling system.
+    """
     if __alarms:
         return min(alarm[0] for alarm in __alarms.values())
     return None
 
 
 def __set_alarm() -> None:
-    """Set SIGALRM for next scheduled alarm."""
+    """Schedule the next SIGALRM signal.
+    
+    Sets the real-time interval timer to fire at the time
+    of the next pending alarm. Called automatically whenever
+    a new alarm is added or an alarm fires.
+    
+    Note:
+        Internal function. Uses signal.ITIMER_REAL for precision.
+    """
     timeout = __next_alarm()
     if timeout is not None:
         signal.setitimer(signal.ITIMER_REAL, timeout)
 
 
 def __clear_alarm() -> None:
-    """Clear all pending alarms."""
+    """Clear all pending alarms and cancel the timer.
+    
+    Removes all registered alarms and cancels any pending
+    SIGALRM signal. Safe to call even if no alarms are active.
+    
+    Note:
+        Internal function. Called when cleaning up or on exit.
+    """
     global __alarms
     __alarms = {}
     signal.setitimer(signal.ITIMER_REAL, 0)
 
 
 def __alarm_handler(signum: int, frame: Any) -> None:
-    """Handle SIGALRM signal."""
+    """Handle SIGALRM signal when timer expires.
+    
+    Signal handler that processes expired alarms, executes their
+    callbacks, and schedules the next alarm if any remain.
+    
+    Args:
+        signum: Signal number (should be SIGALRM)
+        frame: Current stack frame when signal received
+    
+    Note:
+        Internal signal handler. Automatically called by the
+        signal system when ITIMER_REAL expires.
+    """
     global __alarms
     now = signal.getitimer(signal.ITIMER_REAL)[0]
 

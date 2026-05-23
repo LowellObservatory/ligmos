@@ -24,16 +24,41 @@ except ImportError:
 
 
 def hashfunc(fname, bsize=2**25, htype='xx64', debug=False):
-    """Compute file hash.
-
+    """Compute hash of a file using specified algorithm.
+    
+    Computes the hash of a file by reading it in blocks to handle
+    large files efficiently. Supports multiple hash algorithms including
+    xxHash (fastest), SHA-1, MD5, and SHA-2/SHA-3 family.
+    
     Args:
-        fname: File name to hash
-        bsize: Block size. Defaults to 2**25
-        htype: Hash type. Defaults to 'xx64'
-        debug: Debug flag. Defaults to False
-
+        fname: Path to the file to hash
+        bsize: Block size in bytes for reading file. Larger values
+            may be faster for large files. Defaults to 2**25 (32MB)
+        htype: Hash algorithm to use. Options:
+            - 'xx64': xxHash 64-bit (default, fastest)
+            - 'sha1': SHA-1
+            - 'md5': MD5
+            - 'sha256': SHA-256
+            - 'sha512': SHA-512
+            - 'sha3_256': SHA-3 256-bit
+            - 'sha3_512': SHA-3 512-bit
+            Defaults to 'xx64'
+        debug: Print debug information about hash algorithm selection.
+            Defaults to False
+    
     Returns:
-        Computed hash value
+        str: Hexadecimal hash string
+    
+    Raises:
+        FileNotFoundError: If fname does not exist
+        IOError: If file cannot be read
+    
+    Example:
+        >>> hash = hashfunc('/path/to/file.txt')
+        >>> print(hash)
+        'a1b2c3d4...'
+        
+        >>> hash = hashfunc('/path/to/file.txt', htype='sha256')
     """
     if htype.lower() == 'xx64':
         if xxhash is not None:
@@ -73,7 +98,29 @@ def hashfunc(fname, bsize=2**25, htype='xx64', debug=False):
 
 
 def readHashFile(hfname, debug=False, basenamed=False):
-    """
+    """Read hash values from a CSV file.
+    
+    Reads a CSV file containing filename,hash pairs and returns
+    them as a dictionary. Useful for comparing computed hashes
+    against stored values.
+    
+    Args:
+        hfname: Path to the CSV hash file
+        debug: Print debug messages. Defaults to False
+        basenamed: If True, use only the basename (filename without
+            path) as dictionary keys. Defaults to False
+    
+    Returns:
+        dict: Dictionary mapping filenames to hash values.
+            Empty dict if file cannot be read.
+    
+    Example:
+        # Read hashes from file.csv
+        hashes = readHashFile('file.csv')
+        # Returns: {'file1.txt': 'a1b2c3...', 'file2.txt': 'd4e5f6...'}
+        
+        # Use basenames as keys
+        hashes = readHashFile('file.csv', basenamed=True)
     """
     if debug is True:
         print("Reading %s " % (hfname))
@@ -97,7 +144,28 @@ def readHashFile(hfname, debug=False, basenamed=False):
 
 
 def writeHashFile(mdict, hfname, debug=False):
-    """
+    """Write hash values to a CSV file.
+    
+    Writes a dictionary of filename:hash pairs to a CSV file.
+    Creates the file if it doesn't exist, overwrites if it does.
+    
+    Args:
+        mdict: Dictionary mapping filenames to hash values.
+            Keys are filenames, values are hash strings.
+        hfname: Path to the output CSV file
+        debug: Print debug messages. Defaults to False
+    
+    Returns:
+        None
+    
+    Example:
+        # Write hashes to file
+        hashes = {'file1.txt': 'a1b2c3...', 'file2.txt': 'd4e5f6...'}
+        writeHashFile(hashes, 'hashes.csv')
+        
+        # File format:
+        # file1.txt,a1b2c3...
+        # file2.txt,d4e5f6...
     """
     try:
         with open(hfname, 'w') as csvfile:
