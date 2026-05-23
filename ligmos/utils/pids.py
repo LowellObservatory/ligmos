@@ -16,13 +16,14 @@ import psutil
 
 
 def check_if_running(pname='wadsworth', debug=False):
-    """
-    Check in the common temporary places for a wadsworth.pid file, and
-    if it finds one, return the found PID (if it still exists)
-    to help tell whether the script is really running or not already.
+    """PID file management utilities.
 
-    Assumes that the PID filename is of the form procname + '.pid'
-    """
+This module provides functions for creating, reading, and managing
+PID files for process management.
+
+Functions:
+    (PID management functions)
+"
     # Most common PID file locations. Uses the tempfile module to attempt to
     #   get a cross-platform thing at least in place for the future
     #   the others are hardcoded because YOLO

@@ -49,7 +49,8 @@ def parseConfig(conffile: str, confclass: Type[Any],
                 passfile: Optional[str] = None,
                 debug: bool = True,
                 searchCommon: bool = True,
-                enableCheck: bool = True) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
+                enableCheck: bool = True
+                ) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
     """Parse the given .conf file.
 
     If confclass is not None, the sections in conffile are attempted to

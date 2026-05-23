@@ -8,10 +8,21 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Astronomical calculations and observing utilities.
 
-Further description.
-"""
+This module provides astronomical calculations for observing,
+including sun position, airmass, and observing site management.
+
+Note:
+    Requires the 'ephem' package for astronomical calculations.
+
+Classes:
+    observingSite: Observing site location and parameters
+    solarsystemAngles: Solar system object calculations
+
+Functions:
+    (Astronomical calculation functions)
+"
 
 
 import ephem

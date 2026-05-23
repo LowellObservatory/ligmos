@@ -8,8 +8,17 @@
 #
 #  @author: rhamilton
 
-"""Manipulating already parsed configuration files
-"""
+"""Configuration utility functions.
+
+This module provides utility functions for configuration parsing
+and assignment.
+
+Functions:
+    assignComm: Assign communication configuration
+    assignPasses: Assign passwords to configuration
+    assignConf: Assign configuration to class
+    valChecks: Validate configuration values
+"
 
 
 

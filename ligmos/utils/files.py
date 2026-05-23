@@ -27,8 +27,21 @@ from . import dateutils as dstuff
 
 def getDirListing(loc, window=2, oldest=7300, dirmask="[0-9]{8}.*",
                   comptype='newer', debug=False):
-    """
-    """
+    """File system utilities and operations.
+
+This module provides functions for file and directory operations
+including listing, searching, age checking, and cleanup.
+
+Functions:
+    getDirListing: Get directory listing with age filtering
+    recursiveSearcher: Recursively search for files
+    checkDir: Check if directory exists
+    checkOutDir: Check and create output directory
+    checkFreeSpace: Check free space on mount point
+    deleteOldFiles: Delete files older than threshold
+    deleteOldDirectories: Delete old directories
+    findOldFiles: Find files older than specified age
+"
     # Regular expression for the format of a data directory
     #   [0-9] == any number from 0-9
     #   {8}   == match the previous set 8 times

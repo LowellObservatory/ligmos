@@ -17,8 +17,14 @@ from . import multialarm
 
 
 def calcMedian(vals):
-    """
-    """
+    """Network ping utilities.
+
+This module provides ping functionality for network connectivity
+testing.
+
+Functions:
+    (Ping functions)
+"
     # print("Pings:", vals)
     if all(np.isnan(vals)):
         avg = -9999.

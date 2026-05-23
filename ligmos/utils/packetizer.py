@@ -15,10 +15,14 @@ import datetime as dt
 
 def makeInfluxPacket(meas='', ts=dt.datetime.utcnow(), tags=None,
                      fields=None, debug=False):
-    """
-    Makes an InfluxDB styled packet given the measurement name, metadata tags,
-    and actual fields/values to put into the database
-    """
+    """Packet construction utilities.
+
+This module provides functions for constructing data packets
+for various output formats.
+
+Functions:
+    (Packet construction functions)
+"
     packet = {}
     if tags is None:
         tags = {}

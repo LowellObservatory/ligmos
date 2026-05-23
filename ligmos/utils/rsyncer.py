@@ -8,10 +8,14 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Rsync utility wrappers.
 
-Further description.
-"""
+This module provides wrapper functions for rsync operations
+for file synchronization.
+
+Functions:
+    (Rsync wrapper functions)
+"
 
 
 import subprocess as sub

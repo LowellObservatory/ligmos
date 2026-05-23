@@ -25,12 +25,16 @@ except ImportError:
 
 
 def hashfunc(fname, bsize=2**25, htype='xx64', debug=False):
-    """
-    Given a filename, an optional block/chunk size to read, and a hash type,
-    compute the (non-cryptographic!) hash and return it to the caller.
+    """File hashing utilities.
 
-    blocksize (bsize) is given in bytes, so /1024 = kilobytes
-    """
+This module provides functions for computing and storing file hashes
+using various algorithms (xxhash, etc).
+
+Functions:
+    hashfunc: Compute file hash
+    readHashFile: Read hash from file
+    writeHashFile: Write hash to file
+"
     if htype.lower() == 'xx64':
         if xxhash is not None:
             hasher = xxhash.xxh64()

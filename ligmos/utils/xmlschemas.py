@@ -8,10 +8,14 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""XML schema validation utilities.
 
-Further description.
-"""
+This module provides XML schema validation functions using xmlschema
+library for validating message formats.
+
+Functions:
+    (XML schema validation functions)
+"
 
 
 from os import listdir

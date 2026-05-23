@@ -15,9 +15,17 @@ import logging.handlers
 
 
 class MyLogger(object):
-    """
-    The logger is a class so we can use it to capture stdout + sterr in the log
-    """
+    """Logging configuration and utilities.
+
+This module provides logging setup functions for the ligmos package,
+including log file rotation and console output configuration.
+
+Classes:
+    MyLogger: Custom logger wrapper class
+
+Functions:
+    setup_logging: Configure logging with rotation
+"
     def __init__(self, logger, level):
         """Always needs a logger and a logger level."""
         self.logger = logger

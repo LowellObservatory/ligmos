@@ -8,8 +8,20 @@
 #
 #  @author: rhamilton
 
-"""Utilities to set, clear, and handle timing alarms set via :mod:`signal`.
-"""
+"""Alarm and timeout utilities.
+
+This module provides alarm functionality using SIGALRM for timeout
+handling in long-running operations.
+
+Classes:
+    TimeoutException: Exception for timeout events
+    alarming: Alarm management class
+
+Functions:
+    setAlarm: Set alarm with handler
+    clearAlarm: Clear active alarm
+    raiseTimeout: Raise timeout exception
+"
 
 
 import signal

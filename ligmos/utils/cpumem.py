@@ -16,12 +16,18 @@ import psutil
 
 
 def find_procs_by_name(name, ignore=None):
-    """
-    Return a list of processes matching 'name'.
+    """CPU and memory monitoring utilities.
 
-    Ignores processes with ignore in them to keep it from finding the
-    searching process, which would be silly.
-    """
+This module provides functions for monitoring system resources
+including process查找，load averages, CPU usage, and memory stats.
+
+Functions:
+    find_procs_by_name: Find processes by name
+    checkProcess: Check if process is running
+    checkLoadAvgs: Get system load averages
+    checkCPUusage: Get CPU usage percentage
+    checkMemStats: Get memory statistics
+"
     if ignore is None:
         ignore = ['yvette.py', 'alfred.py', 'wadsworth.py']
 
