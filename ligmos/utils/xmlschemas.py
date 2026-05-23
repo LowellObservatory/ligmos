@@ -13,7 +13,6 @@
 Further description.
 """
 
-from __future__ import division, print_function, absolute_import
 
 from os import listdir
 from os.path import isdir, basename

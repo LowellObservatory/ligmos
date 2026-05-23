@@ -11,7 +11,6 @@
 """Manipulating already parsed configuration files
 """
 
-from __future__ import division, print_function, absolute_import
 
 
 def assignComm(conf, comm, commkey='connection'):

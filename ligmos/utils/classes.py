@@ -11,10 +11,7 @@
 """
 """
 
-from __future__ import division, print_function, absolute_import
-
-
-class onlineTarget(object):
+class onlineTarget:
     """
     Class to contain the info needed to push data/info to an online
     service through some sort of API (like WeatherUnderground)
@@ -27,7 +24,7 @@ class onlineTarget(object):
         self.apikey = None
 
 
-class snmpTarget(object):
+class snmpTarget:
     """
     """
     def __init__(self):
@@ -43,7 +40,7 @@ class snmpTarget(object):
         self.enabled = False
 
 
-class brokerCommandingTarget(object):
+class brokerCommandingTarget:
     """
     Subclasses nothing!
     """
@@ -55,7 +52,7 @@ class brokerCommandingTarget(object):
         self.enabled = False
 
 
-class instrumentDeviceTarget(object):
+class instrumentDeviceTarget:
     """
     Standalone!
     """
@@ -75,7 +72,7 @@ class instrumentDeviceTarget(object):
         self.enabled = False
 
 
-class Webcam(object):
+class Webcam:
     """
     Class to contain all the important bits of webcam connection information
     """
@@ -100,7 +97,7 @@ class Webcam(object):
         self.enabled = False
 
 
-class sneakyTarget(object):
+class sneakyTarget:
     """
     Subclasses ... nothing!  Mostly a standalone affair.
     """
@@ -118,7 +115,7 @@ class sneakyTarget(object):
         self.enabled = False
 
 
-class databaseQuery(object):
+class databaseQuery:
     """
     Subclasses...nothing! It's mostly standalone, though it's intended that
     an instance describing the database connection gets shoved into
@@ -137,7 +134,7 @@ class databaseQuery(object):
         self.rangehours = 24
 
 
-class baseTarget(object):
+class baseTarget:
     """
     Empty class that gets inherited by basically everything since it contains
     most/all the usual stuff you'd need to connect to a ... thing.
