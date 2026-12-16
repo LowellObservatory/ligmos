@@ -68,3 +68,19 @@ Next Steps
 - See the :doc:`api/index` for detailed API documentation
 - Check the :doc:`examples` for more usage examples
 - Report issues on `GitHub <https://github.com/LowellObservatory/ligmos/issues>`_
+
+Building This Documentation
+---------------------------
+
+Run from the repository root::
+
+    python -m venv .venv
+    .venv/bin/pip install -e .                    # package + all runtime deps
+    .venv/bin/pip install -r docs/requirements.txt  # sphinx
+    .venv/bin/sphinx-build -b html docs/ docs/_build/html
+
+The first step installs the package and everything in its
+``install_requires`` (including pytz). This is required because
+autodoc imports every ligmos module at build time, so a venv with
+only the Sphinx dependencies will fail on the first missing
+runtime import.
