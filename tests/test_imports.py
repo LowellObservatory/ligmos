@@ -1,7 +1,10 @@
 """Every module in the package must import cleanly.
 
 This is the smoke test that would have caught the ``pkg_resources``
-import failure on modern setuptools.
+import failure on modern setuptools and the ``distutils`` import
+failure on Python 3.12+ (stdlib-removed; only present via the
+setuptools shim, which is not installed in a minimal venv).  Run it
+in a clean venv without setuptools to exercise that condition.
 """
 import importlib
 import pkgutil

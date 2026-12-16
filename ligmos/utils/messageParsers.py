@@ -17,11 +17,35 @@ Further description.
 import os
 import json
 import collections.abc
-import distutils.util as dut
 
 import xmlschema as xmls
 
 from . import packetizer
+
+
+# distutils was removed from the standard library in Python 3.12, and it
+# must not be imported unconditionally (it only exists on older interpreters
+# or via the setuptools shim, which is not guaranteed in a fresh venv).
+# This is a verbatim port of distutils.util.strtobool so that behavior is
+# identical on every supported Python version.
+_TRUE_VALUES = {'y', 'yes', 't', 'true', 'on', '1'}
+_FALSE_VALUES = {'n', 'no', 'f', 'false', 'off', '0'}
+
+
+def _strtobool(val):
+    """Convert a string representation of truth to True (1) or False (0).
+
+    True values are 'y', 'yes', 't', 'true', 'on', and '1'; false values
+    are 'n', 'no', 'f', 'false', 'off', and '0' (case-insensitive).
+    Raises ValueError if *val* is not a valid truth string.
+    """
+    val = val.lower()
+    if val in _TRUE_VALUES:
+        return 1
+    elif val in _FALSE_VALUES:
+        return 0
+    else:
+        raise ValueError("invalid truth value %r" % (val,))
 
 
 def flatten(d, parent_key='', sep='_'):
@@ -238,7 +262,7 @@ def parserSimple(hed, msg, db=None, datatype='float'):
         val = str(msg)
     elif datatype.lower() == 'bool':
         try:
-            val = dut.strtobool(msg)
+            val = _strtobool(msg)
         except ValueError as err:
             print(str(err))
             val = -9999
