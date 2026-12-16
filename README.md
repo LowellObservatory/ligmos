@@ -1,3 +1,9 @@
+# ligmos
+
+Helper utilities for Lowell Observatory codes.
+
+**Documentation:** <https://LowellObservatory.github.io/ligmos/>
+
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/300ef9d970c44328bde4d1c0a0d68a74)](https://www.codacy.com/gh/LowellObservatory/ligmos/dashboard?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=LowellObservatory/ligmos&amp;utm_campaign=Badge_Grade)
 
 You'll definitely need:
