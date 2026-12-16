@@ -9,6 +9,7 @@
 #  @author: rhamilton
 
 """Module for configuration and password file parsing.
+
 Meta-functions that use the outputs of these can be found in confutils.
 """
 
@@ -169,7 +170,8 @@ def checkCommon(cfg):
 
 
 def checkEnabled(conf, enableKey='enabled'):
-    """
+    """Filter configuration sections by enabled status.
+
     Expects that conf is still a configparser instance.
 
     Check the conf for sections with a paramater matching the 'enableKey'
@@ -177,6 +179,13 @@ def checkEnabled(conf, enableKey='enabled'):
 
     If the 'enableKey' is not found, it's assumed to be a disabled section
     and it is NOT returned.
+
+    Args:
+        conf: ConfigParser instance
+        enableKey: Key to check for enabled status. Defaults to 'enabled'
+
+    Returns:
+        Dictionary of enabled sections
     """
     enset = {}
     for sect in conf.sections():
@@ -192,6 +201,16 @@ def checkEnabled(conf, enableKey='enabled'):
 
 
 def getterMcGetterface(obj, key, lower=True):
+    """Get attribute value from object.
+
+    Args:
+        obj: Object to get attribute from
+        key: Attribute name
+        lower: Convert to lowercase. Defaults to True
+
+    Returns:
+        Attribute value or None if not found
+    """
     try:
         kval = getattr(obj, key)
         if lower is True:

@@ -8,7 +8,19 @@
 #
 #  @author: rhamilton
 
-"""Utilities to set, clear, and handle timing alarms set via :mod:`signal`.
+"""Alarm and timeout utilities using SIGALRM.
+
+This module provides alarm functionality using SIGALRM for timeout
+handling in long-running operations.
+
+Classes:
+    TimeoutException: Exception raised when alarm timeout occurs
+    alarming: Alarm management class
+
+Functions:
+    setAlarm: Set alarm with handler
+    clearAlarm: Clear active alarm
+    raiseTimeout: Raise timeout exception
 """
 
 
@@ -71,10 +83,15 @@ def setAlarm(handler=None, timeout=10, debug=False):
 
 
 def clearAlarm():
-    """Clear any active signal alarms.
-
-    Same as the class method, calls ``signal.alarm(0)``
-    which nullifies an active alarm.
+    """Clear any active SIGALRM timer.
+    
+    Cancels any pending alarm by setting the alarm time to 0.
+    Safe to call even if no alarm is currently set.
+    
+    Example:
+        setAlarm(timeout=60)
+        # ... do work ...
+        clearAlarm()  # Cancel the alarm
     """
     signal.alarm(0)
 

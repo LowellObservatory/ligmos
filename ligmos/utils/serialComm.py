@@ -8,9 +8,10 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Serial communication utilities for device interfacing.
 
-Further description.
+This module provides functions for serial communication with devices,
+including encoding, decoding, and connection management.
 """
 
 
@@ -20,7 +21,20 @@ import serial
 
 
 def encoder(msg):
-    """
+    """Encode message for serial transmission.
+
+    Converts string messages to bytes with UTF-8 encoding.
+    If message is already bytes, returns unchanged.
+
+    Args:
+        msg: Message to encode (string or bytes)
+
+    Returns:
+        bytes: Encoded message
+
+    Example:
+        >>> encoder("hello")
+        b'hello'
     """
     if isinstance(msg, str):
         # msg = msg + "\r\n"
@@ -102,7 +116,7 @@ def serComm(host, port, cmds, timeout=1., debug=False):
 def serLocalComm(devpath, cmds, sParams, timeout=1., debug=True):
     """
     Ideally I would just combine this with the above and pass in appropriate
-    **args as needed for a bare Serial instance, but this works for now.
+    args as needed for a bare Serial instance, but this works for now.
 
     See
     https://github.com/pyserial/pyserial/blob/31fa4807d73ed4eb9891a88a15817b439c4eea2d/serial/serialutil.py#L79-L81

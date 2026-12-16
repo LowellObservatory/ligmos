@@ -9,6 +9,20 @@
 #  @author: rhamilton
 
 
+"""InfluxDB database utilities for time-series data storage.
+
+This module provides classes and functions for interacting with InfluxDB
+time-series databases, including writing data points, querying results,
+and managing database connections.
+
+Classes:
+    influx2obj: Legacy InfluxDB connection wrapper
+    influxobj: InfluxDB database access object
+
+Functions:
+    queryConstructor: Construct InfluxDB query from databaseQuery object
+    getResultsDataFrame: Execute query and return pandas DataFrame
+"""
 import json
 import datetime as dt
 
@@ -29,12 +43,33 @@ except (ImportError, ModuleNotFoundError) as err:
 
 
 class influx2obj():
-    """
+    """Legacy InfluxDB connection wrapper.
+
+    Deprecated: Use influxobj instead. This class is maintained for
+    backward compatibility.
+
+    Args:
+        tablename: Database table name. Defaults to None
+        connect: Auto-connect on init. Defaults to True
+        host: Database host. Defaults to 'localhost'
+        port: Database port. Defaults to 8086
+        user: Database username. Defaults to 'marty'
+        pw: Database password. Defaults to 'mcfly'
     """
     # pylint: disable-next=unused-argument
     def __init__(self, tablename=None, connect=True,
                  host='localhost', port=8086,
                  user='marty', pw='mcfly'):
+        """Initialize legacy InfluxDB wrapper.
+
+        Args:
+            tablename: Database table name. Defaults to None
+            connect: Auto-connect on init. Defaults to True
+            host: Database host. Defaults to 'localhost'
+            port: Database port. Defaults to 8086
+            user: Database username. Defaults to 'marty'
+            pw: Database password. Defaults to 'mcfly'
+        """
         self.host = host
         self.port = port
         self.username = user
@@ -50,6 +85,16 @@ class influxobj():
     def __init__(self, tablename=None, connect=True,
                  host='localhost', port=8086,
                  user='marty', pw='mcfly'):
+        """Initialize InfluxDB connection object.
+
+        Args:
+            tablename: Database/table name. Defaults to None
+            connect: Auto-connect on initialization. Defaults to True
+            host: Database hostname. Defaults to 'localhost'
+            port: Database port. Defaults to 8086
+            user: Database username. Defaults to 'marty'
+            pw: Database password. Defaults to 'mcfly'
+        """
         self.host = host
         self.port = port
         self.username = user
@@ -63,7 +108,14 @@ class influxobj():
             self.client = None
 
     def openDB(self):
-        """
+        """Open database connection.
+
+        Establishes connection to InfluxDB using stored credentials.
+        Sets self.client to None if connection fails.
+
+        Note:
+            Catches exceptions but prints errors rather than raising them.
+            Check self.client after calling to verify connection success.
         """
         if influxdb is not None:
             try:
@@ -86,10 +138,11 @@ class influxobj():
         Given an opened InfluxDBClient, write stuff to the given dbname.
 
         BUG: InfluxDB errors are getting returned, not caught. Don't know why.
-        e.g.
-        400: {"error":"field type conflict: input field \"ping\" on
-              measurement \"PingResults\" is type integer, already exists as
-              type float"}
+        e.g.::
+
+            400: {"error":"field type conflict: input field \"ping\" on
+                  measurement \"PingResults\" is type integer, already exists as
+                  type float"}
         """
         # Make sure we're actually connected first
         if self.client is not None:
@@ -153,7 +206,10 @@ class influxobj():
             print("Error: InfluxDBClient not connected!")
 
     def closeDB(self):
-        """
+        """Close database connection.
+
+        Closes the InfluxDB client connection if open.
+        Catches and prints exceptions but does not raise them.
         """
         if self.client is not None:
             try:
@@ -162,18 +218,38 @@ class influxobj():
                 print(str(err))
 
     def connect(self):
+        """Open database connection (alias for openDB).
+
+        Just a stub in case I can't remember...
+        """
         # Just a stub in case I can't remember...
         self.openDB()
 
     def write(self, vals, debug=False):
+        """Write data to database (alias for writeToDB).
+
+        Just a stub in case I can't remember...
+
+        Args:
+            vals: Data points to write
+            debug: Enable debug output. Defaults to False
+        """
         # Just a stub in case I can't remember...
         self.writeToDB(vals, debug=debug)
 
     def disconnect(self):
+        """Close database connection (alias for closeDB).
+
+        Just a stub in case I can't remember...
+        """
         # Just a stub in case I can't remember...
         self.closeDB()
 
     def close(self):
+        """Close database connection (alias for closeDB).
+
+        Just a stub in case I can't remember...
+        """
         # Just a stub in case I can't remember...
         self.closeDB()
 

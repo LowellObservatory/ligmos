@@ -8,9 +8,13 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Default argument parser.
 
-Further description.
+This module provides the default argument parser for ligmos
+command-line tools.
+
+Functions:
+    parseArguments: Parse command-line arguments
 """
 
 

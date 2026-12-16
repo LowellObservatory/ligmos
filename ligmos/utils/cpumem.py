@@ -9,6 +9,18 @@
 #  @author: rhamilton
 
 
+"""CPU and memory monitoring utilities.
+
+This module provides functions for monitoring system resources
+including process lookup, load averages, CPU usage, and memory stats.
+
+Functions:
+    find_procs_by_name: Find processes by name
+    checkProcess: Check if process is running
+    checkLoadAvgs: Get system load averages
+    checkCPUusage: Get CPU usage percentage
+    checkMemStats: Get memory statistics
+"""
 import os
 import datetime as dt
 
@@ -16,11 +28,14 @@ import psutil
 
 
 def find_procs_by_name(name, ignore=None):
-    """
-    Return a list of processes matching 'name'.
+    """Find processes by name.
 
-    Ignores processes with ignore in them to keep it from finding the
-    searching process, which would be silly.
+    Args:
+        name: Process name to search for
+        ignore: Process name to ignore. Defaults to None
+
+    Returns:
+        List of process dictionaries
     """
     if ignore is None:
         ignore = ['yvette.py', 'alfred.py', 'wadsworth.py']
@@ -118,7 +133,10 @@ def checkProcess(name='lois'):
 
 
 def checkLoadAvgs():
-    """
+    """Get system load averages.
+
+    Returns:
+        Dict with 1, 5, and 15 minute load averages
     """
     res = os.getloadavg()
     ans = {'Avg1Min': res[0],
@@ -129,7 +147,10 @@ def checkLoadAvgs():
 
 
 def checkCPUusage():
-    """
+    """Get CPU usage percentage.
+
+    Returns:
+        Dict with CPU usage statistics
     """
     # NOTE: interval MUST be > 0.1s otherwise it'll give garbage results
     res = psutil.cpu_times_percent(interval=1.0)
@@ -145,7 +166,10 @@ def checkCPUusage():
 
 
 def checkMemStats():
-    """
+    """Get memory statistics.
+
+    Returns:
+        Dict with memory usage statistics in GiB
     """
     res = psutil.virtual_memory()
 

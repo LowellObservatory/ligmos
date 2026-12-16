@@ -8,7 +8,7 @@
 #
 #  @author: rhamilton
 
-"""workerSetup: Common core for Data Servants
+"""Worker setup framework for Data Servants.
 
 This is for codes which are designed to live on one machine,
 and do some actions possibly passing things to other workers.
@@ -27,7 +27,9 @@ def toServeMan(conffile, passfile, log,
                extraargs=None,
                conftype=classes.baseTarget,
                logfile=True, enableCheck=True, desc=None):
-    """Main entry point, which also handles arguments.
+    """Main entry point for worker setup.
+
+    Main entry point, which also handles arguments.
 
     ... it's - it's a cookbook!
 
@@ -36,25 +38,21 @@ def toServeMan(conffile, passfile, log,
     THIS IS OUT OF DATE! MUCH HAS CHANGED! LIVE IN FEAR!
 
     Args:
-        logfile (:obj:`bool`, optional)
-            Bool to control whether we write to a logfile (with rotation)
-            or just dump everything to STDOUT. Useful for debugging.
-            Defaults to True.
-        parser (:obj:`function`)
-            Parser function that interprets options.
-            Should be the reference to the name of the relevant function
-            since it's called here.
+        conffile: Path to configuration file
+        passfile: Path to password file
+        log: Log file path
+        extraargs: Optional function to add extra arguments. Defaults to None
+        conftype: Configuration type class. Defaults to baseTarget
+        logfile: Enable logging to file. Defaults to True
+        enableCheck: Check enabled status. Defaults to True
+        desc: Description for argument parser. Defaults to None
 
     Returns:
-        idict (:class:`dataservants.utils.common.InstrumentHost`)
-            Class containing instrument machine target information
-            populated via :func:`dataservants.utils.confparsers.parseInstConf`.
-        args (:class:`argparse.Namespace`)
-            Class containing parsed arguments, returned from
-            :func:`dataservants.iago.parseargs.parseArguments`.
-        runner (:class:`dataservants.utils.common.HowtoStopNicely`)
-            Class containing logic to catch ``SIGHUP``, ``SIGINT``, and
-            ``SIGTERM``.  Note that ``SIGKILL`` is uncatchable.
+        Tuple of (idict, cblk, args, runner) where:
+        - idict: Dictionary of instrument host configurations
+        - cblk: Common block configuration
+        - args: Parsed command line arguments
+        - runner: Signal handler for graceful shutdown
     """
     # Setup termination signals
     runner = common.HowtoStopNicely()
