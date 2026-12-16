@@ -64,3 +64,7 @@ autodoc_typehints_description_target = 'documented'
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = 'alabaster'
+
+# Required by sphinx.ext.githubpages: the deployment target of the
+# 'docs' workflow (deploy job in .github/workflows/docs.yml).
+html_baseurl = 'https://LowellObservatory.github.io/ligmos/'
