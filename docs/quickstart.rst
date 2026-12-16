@@ -4,11 +4,14 @@ Quick Start Guide
 Installation
 ------------
 
-Install ligmos using pip::
+ligmos is not published on PyPI; install from source::
 
-    pip install ligmos
+    git clone https://github.com/LowellObservatory/ligmos.git
+    cd ligmos
+    pip install -e .
 
-Or for development::
+Or, if you already have the source tree, an in-place development
+install works as well::
 
     pip install -e .
 
