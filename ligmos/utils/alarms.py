@@ -11,7 +11,6 @@
 """Utilities to set, clear, and handle timing alarms set via :mod:`signal`.
 """
 
-from __future__ import division, print_function, absolute_import
 
 import signal
 

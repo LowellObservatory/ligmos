@@ -15,7 +15,6 @@ which itself is a lightly modified version of MIT licensed ActiveState/Code
 https://github.com/ActiveState/code/tree/master/recipes/Python/577600_Queue_managing_multiple_SIGALRM_alarms
 """
 
-from __future__ import division, print_function, absolute_import
 
 import heapq
 import signal

@@ -12,7 +12,6 @@
 Meta-functions that use the outputs of these can be found in confutils.
 """
 
-from __future__ import division, print_function, absolute_import
 
 import configparser as conf
 
