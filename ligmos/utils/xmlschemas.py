@@ -13,13 +13,11 @@
 Further description.
 """
 
-from __future__ import division, print_function, absolute_import
-
+from importlib.resources import files
 from os import listdir
 from os.path import isdir, basename
 
 import xmlschema as xmls
-import pkg_resources as pkgr
 
 
 def findNamedSchema(schemaList, schemaDict, tname):
@@ -65,7 +63,7 @@ def checkSchema(topicname, packageName="ligmos", basepath=None):
     if basepath is None:
         basepath = "schemas/"
         sn = basepath + topicname + '.xsd'
-        sf = pkgr.resource_filename(packageName, sn)
+        sf = str(files(packageName).joinpath(sn))
     else:
         sf = basepath + topicname + '.xsd'
 
@@ -91,7 +89,7 @@ def checkSample(topicname, packageName="ligmos", basepath=None):
     if basepath is None:
         basepath = "schemas/xmlsamples/"
         sn = basepath + topicname + '.xml'
-        sf = pkgr.resource_filename(packageName, sn)
+        sf = str(files(packageName).joinpath(sn))
     else:
         sf = basepath + topicname + '.xml'
 
@@ -121,7 +119,7 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
     if schemaBasePath is None:
         # Get the list of everything in the schema repo
         schemaBasePath = "schemas"
-        allschemas = pkgr.resource_listdir(packageName, schemaBasePath)
+        allschemas = [e.name for e in files(packageName).joinpath(schemaBasePath).iterdir()]
     else:
         allschemas = listdir(schemaBasePath)
 
@@ -143,7 +141,7 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
         #         print("%s is a directory! Skipping it." % (tsch))
         #         dirBail = True
 
-        if pkgr.resource_isdir(packageName, spath):
+        if files(packageName).joinpath(spath).is_dir():
             print("%s is a directory! Skipping it." % (tsch))
             dirBail = True
 
@@ -174,7 +172,7 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
 
             try:
                 # Define the schema we'll use to convert datatypes
-                sf = pkgr.resource_filename(packageName, spath)
+                sf = str(files(packageName).joinpath(spath))
                 schema = xmls.XMLSchema(sf)
                 # Deal with our multi-version case
                 if vtag is not None:
