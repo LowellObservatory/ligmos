@@ -13,16 +13,38 @@
 Further description.
 """
 
-from __future__ import division, print_function, absolute_import
 
 import os
 import json
 import collections.abc
-import distutils.util as dut
 
 import xmlschema as xmls
 
 from . import packetizer
+
+
+# distutils was removed from the standard library in Python 3.12, and it
+# must not be imported unconditionally (it only exists on older interpreters
+# or via the setuptools shim, which is not guaranteed in a fresh venv).
+# This is a verbatim port of distutils.util.strtobool so that behavior is
+# identical on every supported Python version.
+_TRUE_VALUES = {'y', 'yes', 't', 'true', 'on', '1'}
+_FALSE_VALUES = {'n', 'no', 'f', 'false', 'off', '0'}
+
+
+def _strtobool(val):
+    """Convert a string representation of truth to True (1) or False (0).
+
+    True values are 'y', 'yes', 't', 'true', 'on', and '1'; false values
+    are 'n', 'no', 'f', 'false', 'off', and '0' (case-insensitive).
+    Raises ValueError if *val* is not a valid truth string.
+    """
+    val = val.lower()
+    if val in _TRUE_VALUES:
+        return 1
+    if val in _FALSE_VALUES:
+        return 0
+    raise ValueError("invalid truth value %r" % (val,))
 
 
 def flatten(d, parent_key='', sep='_'):
@@ -48,6 +70,8 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
                      timestampKey='influx_ts', returnParsed=False):
     """
     """
+    # Default timestamp; the schema pass below may override it
+    ts = None
     # This is really the topic name, so we'll make that the measurement name
     #   for the sake of clarity. It NEEDS to be a list until I fix packetizer!
     meas = [os.path.basename(hed['destination'])]
@@ -191,24 +215,23 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
                 #   will be False, but it's handy sometimes (like PurpleAir).
                 if returnParsed is True:
                     return meas, ts, timeprec, fields
-                else:
-                    #print("Just before makeInfluxPacket")
-                    print(ts, timeprec)
-                    packet = packetizer.makeInfluxPacket(meas=meas,
-                                                         ts=ts,
-                                                         tags=None,
-                                                         fields=fields)
+                #print("Just before makeInfluxPacket")
+                print(ts, timeprec)
+                packet = packetizer.makeInfluxPacket(meas=meas,
+                                                     ts=ts,
+                                                     tags=None,
+                                                     fields=fields)
 
-                    # print("Packet done")
-                    print(packet)
+                # print("Packet done")
+                print(packet)
 
-                    # Actually commit the packet. singleCommit opens it,
-                    #   writes the packet, and then optionally closes it.
-                    if db is not None:
-                        print("Sending packet")
-                        db.singleCommit(packet, table=db.tablename,
-                                        close=True, timeprec=timeprec)
-                        # print("Sent!")
+                # Actually commit the packet. singleCommit opens it,
+                #   writes the packet, and then optionally closes it.
+                if db is not None:
+                    print("Sending packet")
+                    db.singleCommit(packet, table=db.tablename,
+                                    close=True, timeprec=timeprec)
+                    # print("Sent!")
         except xmls.XMLSchemaDecodeError as err:
             print(err.message.strip())
             print(err.reason.strip())
@@ -222,6 +245,7 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
             print("Packet was bad!?")
             print(hed)
             print(msg)
+    return None
 
 
 def parserSimple(hed, msg, db=None, datatype='float'):
@@ -239,12 +263,14 @@ def parserSimple(hed, msg, db=None, datatype='float'):
         val = str(msg)
     elif datatype.lower() == 'bool':
         try:
-            val = dut.strtobool(msg)
+            val = _strtobool(msg)
         except ValueError as err:
             print(str(err))
             val = -9999
     else:
+        # Unsupported datatype: use the same error sentinel as float/bool
         print("DEFINITELY NOT YET FINISHED")
+        val = -9999.
 
     # Make the InfluxDB style packet
     meas = [topic]
@@ -265,6 +291,9 @@ def parserSimple(hed, msg, db=None, datatype='float'):
         db.singleCommit(packet, table=db.tablename, close=True)
 
 
+# tags is never mutated downstream (see packetizer.makeInfluxPacket) and
+#   debug is part of the public calling convention; keep the signature.
+# pylint: disable-next=dangerous-default-value, unused-argument
 def parseJSON(hed, msg, makeFlat=True, tags={}, db=None, debug=False):
     """
     With makeFlat=True, this will very closely resemble the setup that

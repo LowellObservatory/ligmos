@@ -8,14 +8,13 @@
 #
 #  @author: rhamilton
 
-from __future__ import division, print_function, absolute_import
 
 import sys
 import logging
 import logging.handlers
 
 
-class MyLogger(object):
+class MyLogger:
     """
     The logger is a class so we can use it to capture stdout + sterr in the log
     """
@@ -33,7 +32,6 @@ class MyLogger(object):
         """
         Need this noop to be happy in a threaded/multiprocessing world
         """
-        pass
 
 
 def setup_logging(logName='/tmp/wadsworth.log', nLogs=30, level='info'):

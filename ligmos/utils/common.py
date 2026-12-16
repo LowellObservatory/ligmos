@@ -11,7 +11,6 @@
 """Classes and functions used by any and all servants.
 """
 
-from __future__ import division, print_function, absolute_import
 
 import sys
 import time
@@ -66,9 +65,9 @@ class processDescription():
         self.args = []
         self.kwargs = {}
 
-        for each in kwargs:
-            # print("Setting %s to %s" % (each, kwargs[each]))
-            setattr(self, each, kwargs[each])
+        for each, val in kwargs.items():
+            # print("Setting %s to %s" % (each, val))
+            setattr(self, each, val)
 
 
 class HowtoStopNicely():
@@ -105,8 +104,8 @@ class HowtoStopNicely():
         self.pidfile = None
         self.halt = False
         # NOTE: SIGHUP doesn't exist on Windows!  Bah.
-        # 
-        # DEAL WITH THIS STUPID CRAP 
+        #
+        # DEAL WITH THIS STUPID CRAP
         #
         try:
             signal.signal(signal.SIGHUP, self.signal_handler)
@@ -116,6 +115,7 @@ class HowtoStopNicely():
         signal.signal(signal.SIGINT, self.signal_handler)
         signal.signal(signal.SIGTERM, self.signal_handler)
 
+    # pylint: disable-next=unused-argument
     def signal_handler(self, signum, frame):
         """Actions to take after a signal is caught.
 
@@ -185,9 +185,11 @@ def instAction(each, outertime=None):
     """
     ans = None
     estop = False
+    # Set before the try so the finally's timing print can't hit an
+    #   undefined variable if the timeout context manager fails
+    astart = dt.datetime.utcnow()
     try:
         with malarms.Timeout(id_=each.name, seconds=each.maxtime):
-            astart = dt.datetime.utcnow()
             ans = each.func(*each.args,
                             **each.kwargs)
             # print(ans)
@@ -223,7 +225,7 @@ def instLooper(idict, runner, args, actions, updateArguments, baseYcmd,
     """
     for inst in idict:
         iobj = idict[inst]
-
+        dbObj = None
         if db is not None:
             # Get the correct database object for this particular inst
             try:
@@ -293,18 +295,16 @@ def instLooper(idict, runner, args, actions, updateArguments, baseYcmd,
                         print("runner.halt", runner.halt)
                         print("issuing 'break'")
                         break
-                    else:
-                        time.sleep(each.timedelay)
+                    time.sleep(each.timedelay)
 
             # Check to see if someone asked us to quit
             if runner.halt is True:
                 print("Quit inner instrument loop")
                 print("issuing 'break'")
                 break
-            else:
-                # Time to sleep between instruments
-                print("Sleeping between instruments")
-                time.sleep(5)
+            # Time to sleep between instruments
+            print("Sleeping between instruments")
+            time.sleep(5)
         except malarms.TimeoutError as err:
             print(str(err))
             print("%s took too long! Moving on." % (inst))

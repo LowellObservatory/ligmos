@@ -15,7 +15,6 @@ which itself is a lightly modified version of MIT licensed ActiveState/Code
 https://github.com/ActiveState/code/tree/master/recipes/Python/577600_Queue_managing_multiple_SIGALRM_alarms
 """
 
-from __future__ import division, print_function, absolute_import
 
 import heapq
 import signal
@@ -38,6 +37,8 @@ def __set_alarm():
     return signal.alarm(max(__next_alarm(), 1))
 
 
+# Pre-3.3 exception name; part of the public API, keep as-is
+# pylint: disable-next=redefined-builtin
 class TimeoutError(Exception):
     def __init__(self, message, id_=None):
         self.message = message
@@ -47,6 +48,7 @@ class TimeoutError(Exception):
 class Timeout:
     ''' id_ allows for nested timeouts. '''
     def __init__(self, id_=None, seconds=1, error_message='Timeout'):
+        self.this_alarm = None
         self.seconds = seconds
         self.error_message = error_message
         self.id_ = id_
@@ -57,6 +59,8 @@ class Timeout:
     def __enter__(self):
         self.this_alarm = alarm(self.seconds, self.handle_timeout)
 
+    # Dunder signature convention: type/value/traceback
+    # pylint: disable-next=redefined-builtin
     def __exit__(self, type, value, traceback):
         try:
             cancel(self.this_alarm)
@@ -72,10 +76,13 @@ def __clear_alarm():
     """
     oldsec = signal.alarm(0)
     oldfunc = signal.signal(signal.SIGALRM, __alarm_handler)
-    if oldsec > 0 and oldfunc != __alarm_handler:
+    # Comparing handler identity on purpose (not truthiness)
+    if oldsec > 0 and oldfunc != __alarm_handler:  # pylint: disable=comparison-with-callable
         heapq.heappush(alarmlist, (__new_alarm(oldsec, oldfunc, [], {})))
 
 
+# Signal handlers must accept (signum, frame) even though neither is used
+# pylint: disable-next=unused-argument
 def __alarm_handler(*zargs):
     """Handle an alarm by calling any due heap entries and resetting the alarm.
 

@@ -11,7 +11,6 @@
 """Manipulating already parsed configuration files
 """
 
-from __future__ import division, print_function, absolute_import
 
 
 def assignComm(conf, comm, commkey='connection'):
@@ -128,7 +127,7 @@ def assignConf(conf, obj, backfill=False, debug=False):
 
     if backfill is True:
         # If there are any, that is
-        if keydiffs != []:
+        if keydiffs:
             for orphan in keydiffs:
                 orphVal = valChecks(conf[orphan])
                 print("Setting orphan object key %s to %s" % (orphan, orphVal))

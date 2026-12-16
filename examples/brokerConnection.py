@@ -15,7 +15,6 @@ ligmos helper library, using a stomp.py heartbeat to tell if your
 connection is broken or not.
 """
 
-from __future__ import division, print_function, absolute_import
 
 import time
 

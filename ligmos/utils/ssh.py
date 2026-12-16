@@ -8,7 +8,6 @@
 #
 #  @author: rhamilton
 
-from __future__ import division, print_function, absolute_import
 
 import time
 import socket
@@ -140,6 +139,8 @@ class SSHWrapper():
                 self.sftp = None
                 print("File transfer took too long!")
                 return False
+        # No SFTP session: nothing to transfer
+        return None
 
     def putFile(self, lfile, rfile, timeout=120.):
         """
@@ -159,6 +160,8 @@ class SSHWrapper():
                 self.sftp = None
                 print("File transfer took too long!")
                 return False
+        # No SFTP session: nothing to transfer
+        return None
 
     def sendCommand(self, command, debug=False):
         """

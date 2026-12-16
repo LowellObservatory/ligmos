@@ -13,7 +13,6 @@
 Further description.
 """
 
-from __future__ import division, print_function, absolute_import
 
 import xmlschema as xmls
 import xmltodict as xmld

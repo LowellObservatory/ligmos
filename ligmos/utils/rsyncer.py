@@ -13,7 +13,6 @@
 Further description.
 """
 
-from __future__ import division, print_function, absolute_import
 
 import subprocess as sub
 
@@ -39,6 +38,8 @@ def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
         # NOTE: subprocess.run() is ONLY in Python >= 3.5! Could rewrite to
         #   use subprocess.Popen, but I find the subprocess.CompletedProcess
         #   instance that run() returns pretty nice.
+        # check_returncode() is called explicitly below
+        # pylint: disable-next=subprocess-run-check
         output = sub.run(subcmdwargs, timeout=timeout,
                          stdout=sub.PIPE, stderr=sub.PIPE)
 
@@ -136,7 +137,7 @@ def parseRsyncStats(outbuf):
 
     if outstr is not None:
         outstr = outstr.strip()
-        for key in keysmap:
+        for key, mval in keysmap.items():
             print("Searching for '%s'" % (key))
             # Since the block of stats is terminated on each line by \n,
             #   we can search the entire string block and then snip it
@@ -147,17 +148,13 @@ def parseRsyncStats(outbuf):
                 subStr = outstr[strBeg: strEnd]
                 val = subStr.split(key)[1].strip()
                 # Some special handling of ones with extra stuff in the line
-                if keysmap[key] == 'nfiles':
+                if mval == 'nfiles':
                     vals = val.replace("(", "").replace(")", "").split(",")
                     nf = int(vals[0].split(":")[1])
                     nd = int(vals[1].split(":")[1])
                     val = {"nreg": nf, "ndir": nd}
-                elif keysmap[key] == 'totsize' or\
-                                     'totxfersize' or\
-                                     'literaldata' or\
-                                     'matchdata' or\
-                                     'flisttime' or\
-                                     'flistxftertime':
+                elif mval in ('totsize', 'totxfersize', 'literaldata',
+                              'matchdata', 'flisttime', 'flistxftertime'):
                     val = val.split()[0].strip()
                     try:
                         # Kill any commas in the numbers
@@ -167,8 +164,8 @@ def parseRsyncStats(outbuf):
                         # Just leave it as a string, then
                         pass
 
-                print(keysmap[key], val)
-                statusDict.update({keysmap[key]: val})
+                print(mval, val)
+                statusDict.update({mval: val})
             print()
 
     return statusDict

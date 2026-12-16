@@ -13,13 +13,11 @@
 Further description.
 """
 
-from __future__ import division, print_function, absolute_import
-
+from importlib.resources import files
 from os import listdir
-from os.path import isdir, basename
+from os.path import basename
 
 import xmlschema as xmls
-import pkg_resources as pkgr
 
 
 def findNamedSchema(schemaList, schemaDict, tname):
@@ -65,7 +63,7 @@ def checkSchema(topicname, packageName="ligmos", basepath=None):
     if basepath is None:
         basepath = "schemas/"
         sn = basepath + topicname + '.xsd'
-        sf = pkgr.resource_filename(packageName, sn)
+        sf = str(files(packageName).joinpath(sn))
     else:
         sf = basepath + topicname + '.xsd'
 
@@ -79,7 +77,7 @@ def checkSchema(topicname, packageName="ligmos", basepath=None):
         print("Problem with schema for topic %s!" % (topicname))
         print(str(err))
         return None
-    except OSError as err:
+    except OSError:
         print("Schema %s not found!" % (sf))
         return None
 
@@ -91,7 +89,7 @@ def checkSample(topicname, packageName="ligmos", basepath=None):
     if basepath is None:
         basepath = "schemas/xmlsamples/"
         sn = basepath + topicname + '.xml'
-        sf = pkgr.resource_filename(packageName, sn)
+        sf = str(files(packageName).joinpath(sn))
     else:
         sf = basepath + topicname + '.xml'
 
@@ -100,7 +98,7 @@ def checkSample(topicname, packageName="ligmos", basepath=None):
         #   exist, catch the exception and return 'None' to show that
         #   the schema didn't exist where it was expected
         xmlstr = ""
-        with open(sf, 'r') as f:
+        with open(sf, 'r', encoding='utf-8') as f:
             xmlstr = f.read()
         return xmlstr
     except xmls.exceptions.XMLSchemaException:
@@ -121,7 +119,7 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
     if schemaBasePath is None:
         # Get the list of everything in the schema repo
         schemaBasePath = "schemas"
-        allschemas = pkgr.resource_listdir(packageName, schemaBasePath)
+        allschemas = [e.name for e in files(packageName).joinpath(schemaBasePath).iterdir()]
     else:
         allschemas = listdir(schemaBasePath)
 
@@ -130,9 +128,12 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
         schname = basename(tsch)
 
         # Strip the file extension off of it!
+        # Only .xsd files are schemas; anything else gets skipped
+        dirBail = False
         if schname.lower().endswith(".xsd"):
             schname = schname[:-4]
-            dirBail = False
+        else:
+            dirBail = True
 
         # if schemaBasePath is None:
         #     if pkgr.resource_isdir('ligmos', spath):
@@ -143,7 +144,7 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
         #         print("%s is a directory! Skipping it." % (tsch))
         #         dirBail = True
 
-        if pkgr.resource_isdir(packageName, spath):
+        if files(packageName).joinpath(spath).is_dir():
             print("%s is a directory! Skipping it." % (tsch))
             dirBail = True
 
@@ -168,13 +169,18 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
                     #   be in the packets themselves
                     vtag = vtag.replace("_", ".")
                     #print("Schema: %s\nTag: %s" % (origtag, vtag))
+                else:
+                    # An "@"-prefixed tail with no underscore isn't a valid
+                    #   version tag; treat it like a plain schema
+                    origtag = schname
+                    vtag = None
             else:
                 origtag = schname
                 vtag = None
 
             try:
                 # Define the schema we'll use to convert datatypes
-                sf = pkgr.resource_filename(packageName, spath)
+                sf = str(files(packageName).joinpath(spath))
                 schema = xmls.XMLSchema(sf)
                 # Deal with our multi-version case
                 if vtag is not None:
@@ -182,7 +188,7 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
                     versionedSchema = {vtag: schema}
                     # Make sure that if we have a version tag, we don't
                     #   clobber something else already stored
-                    if origtag in sdict.keys():
+                    if origtag in sdict:
                         existingEntry = sdict[origtag]
                         existingEntry.update(versionedSchema)
                         sdict.update({origtag: existingEntry})
@@ -195,7 +201,7 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
                 print("xmlschema error!")
                 print(str(err))
                 print("Schema for topic %s has been abandoned!" % (schname))
-            except xmls.etree.ParseError as err:
+            except xmls.exceptions.ParseError as err:
                 print("xmlschema error!")
                 print(str(err))
                 print("Schema for topic %s has been abandoned!" % (schname))

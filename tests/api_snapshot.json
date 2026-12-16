@@ -1,0 +1,2243 @@
+{
+  "ligmos": {},
+  "ligmos.utils": {},
+  "ligmos.utils.alarms": {
+    "TimeoutException": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "args": {
+              "default": null,
+              "kind": "VAR_POSITIONAL"
+            },
+            "kwargs": {
+              "default": null,
+              "kind": "VAR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "alarming": {
+      "kind": "class",
+      "methods": {
+        "clearAlarm": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "raiseTimeout": {
+          "params": {
+            "frame": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "signum": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "setAlarm": {
+          "params": {
+            "debug": {
+              "default": "False",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "handler": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "timeout": {
+              "default": "10",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "clearAlarm": {
+      "kind": "function",
+      "params": {}
+    },
+    "raiseTimeout": {
+      "kind": "function",
+      "params": {
+        "frame": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "signum": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "setAlarm": {
+      "kind": "function",
+      "params": {
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "handler": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "timeout": {
+          "default": "10",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.amq": {
+    "amqHelper": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "baseid": {
+              "default": "'ligmos'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "connect": {
+              "default": "True",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "default_host": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "listener": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "passw": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "port": {
+              "default": "61613",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "protocol": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "topics": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "user": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "connect": {
+          "params": {
+            "listener": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "subscribe": {
+              "default": "True",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "disconnect": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "publish": {
+          "params": {
+            "debug": {
+              "default": "True",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "dest": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "message": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "mtype": {
+              "default": "'text'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "replyto": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "subscribe": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "topic": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "checkConnections": {
+      "kind": "function",
+      "params": {
+        "amqbrokers": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "quiet": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "subscribe": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "checkSingleConnection": {
+      "kind": "function",
+      "params": {
+        "broker": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "subscribe": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "checkTopic": {
+      "kind": "function",
+      "params": {
+        "tpc": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "disconnectAll": {
+      "kind": "function",
+      "params": {
+        "amqbrokers": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "gatherTopics": {
+      "kind": "function",
+      "params": {
+        "iobj": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "queuerole": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "getAllTopics": {
+      "kind": "function",
+      "params": {
+        "comm": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "config": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "queuerole": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "setupAMQBroker": {
+      "kind": "function",
+      "params": {
+        "baseid": {
+          "default": "'ligmos'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "cblk": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "listener": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "topics": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.amqListeners": {
+    "LIGBaseConsumer": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "dbconn": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "tBool": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "tFloat": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "tJSON": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "tSpecial": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "tStr": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "tXML": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "tkXMLSpecial": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "on_message": {
+          "params": {
+            "frame": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "ParrotSubscriber": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "baseid": {
+              "default": "'ligmos'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "dictify": {
+              "default": "True",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "on_message": {
+          "params": {
+            "frame": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "queueMaintainer": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "args": {
+              "default": null,
+              "kind": "VAR_POSITIONAL"
+            },
+            "kwargs": {
+              "default": null,
+              "kind": "VAR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "queueAdd": {
+          "params": {
+            "db": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "parsedPacketInfo": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "queueEmpty": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "silentSubscriber": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ligmos.utils.classes": {
+    "Webcam": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "baseTarget": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "brokerCommandingTarget": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "dataTarget": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "databaseQuery": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "hostTarget": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "instrumentDeviceTarget": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "onlineTarget": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "sneakyTarget": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "snmpTarget": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "snoopTarget": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ligmos.utils.common": {
+    "HowtoStopNicely": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "signal_handler": {
+          "params": {
+            "frame": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "signum": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "instAction": {
+      "kind": "function",
+      "params": {
+        "each": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "outertime": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "instLooper": {
+      "kind": "function",
+      "params": {
+        "actions": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "alarmtime": {
+          "default": "600",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "args": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "baseYcmd": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "db": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "idict": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "runner": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "updateArguments": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "nicerExit": {
+      "kind": "function",
+      "params": {
+        "err": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "printPreamble": {
+      "kind": "function",
+      "params": {
+        "idict": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "p": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "processDescription": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "kwargs": {
+              "default": null,
+              "kind": "VAR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ligmos.utils.confparsers": {
+    "checkCommon": {
+      "kind": "function",
+      "params": {
+        "cfg": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "checkEnabled": {
+      "kind": "function",
+      "params": {
+        "conf": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "enableKey": {
+          "default": "'enabled'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "getterMcGetterface": {
+      "kind": "function",
+      "params": {
+        "key": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "lower": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "obj": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "parseConfig": {
+      "kind": "function",
+      "params": {
+        "confclass": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "conffile": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "enableCheck": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "passfile": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "searchCommon": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "rawParser": {
+      "kind": "function",
+      "params": {
+        "confname": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "regroupConfig": {
+      "kind": "function",
+      "params": {
+        "config": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "delim": {
+          "default": "'_'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "ekeys": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "groupKey": {
+          "default": "'instrument'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.cpumem": {
+    "checkCPUusage": {
+      "kind": "function",
+      "params": {}
+    },
+    "checkLoadAvgs": {
+      "kind": "function",
+      "params": {}
+    },
+    "checkMemStats": {
+      "kind": "function",
+      "params": {}
+    },
+    "checkProcess": {
+      "kind": "function",
+      "params": {
+        "name": {
+          "default": "'lois'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "find_procs_by_name": {
+      "kind": "function",
+      "params": {
+        "ignore": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "name": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.database": {
+    "getResultsDataFrame": {
+      "kind": "function",
+      "params": {
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "query": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "influx2obj": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "connect": {
+              "default": "True",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "host": {
+              "default": "'localhost'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "port": {
+              "default": "8086",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "pw": {
+              "default": "'mcfly'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "tablename": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "user": {
+              "default": "'marty'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "influxobj": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "connect": {
+              "default": "True",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "host": {
+              "default": "'localhost'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "port": {
+              "default": "8086",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "pw": {
+              "default": "'mcfly'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "tablename": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "user": {
+              "default": "'marty'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "close": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "closeDB": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "connect": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "disconnect": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "openDB": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "singleCommit": {
+          "params": {
+            "close": {
+              "default": "True",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "debug": {
+              "default": "False",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "packet": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "table": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "timeprec": {
+              "default": "'s'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "write": {
+          "params": {
+            "debug": {
+              "default": "False",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "vals": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "writeToDB": {
+          "params": {
+            "debug": {
+              "default": "False",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "table": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "timeprec": {
+              "default": "'s'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "vals": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "queryConstructor": {
+      "kind": "function",
+      "params": {
+        "dbq": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.dateutils": {
+    "dateDiff": {
+      "kind": "function",
+      "params": {
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "fstr": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "getFilenameAgeDiff": {
+      "kind": "function",
+      "params": {
+        "dtfmt": {
+          "default": "'%Y%j%H%M%S%f'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "fname": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "now": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "strToDate": {
+      "kind": "function",
+      "params": {
+        "st": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.ephemera": {
+    "observingSite": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "sitename": {
+              "default": "'ldt'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "toPandasDataFrame": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "solarsystemAngles": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "autocalc": {
+              "default": "True",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "obssite": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "updateMoonInfo": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "updateSunInfo": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ligmos.utils.files": {
+    "checkDir": {
+      "kind": "function",
+      "params": {
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "loc": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "checkFreeSpace": {
+      "kind": "function",
+      "params": {
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "loc": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "checkOutDir": {
+      "kind": "function",
+      "params": {
+        "getList": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "outdir": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "deleteOldDirectories": {
+      "kind": "function",
+      "params": {
+        "fdict": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "deleteOldFiles": {
+      "kind": "function",
+      "params": {
+        "fdict": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "findOldFiles": {
+      "kind": "function",
+      "params": {
+        "dtfmt": {
+          "default": "'%Y%j%H%M%S%f'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "fmask": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "inloc": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "maxage": {
+          "default": "24.0",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "now": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "getDirListing": {
+      "kind": "function",
+      "params": {
+        "comptype": {
+          "default": "'newer'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "dirmask": {
+          "default": "'[0-9]{8}.*'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "loc": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "oldest": {
+          "default": "7300",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "window": {
+          "default": "2",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "recursiveSearcher": {
+      "kind": "function",
+      "params": {
+        "base": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "fileext": {
+          "default": "'*.fits'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.hashes": {
+    "hashfunc": {
+      "kind": "function",
+      "params": {
+        "bsize": {
+          "default": "33554432",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "fname": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "htype": {
+          "default": "'xx64'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "readHashFile": {
+      "kind": "function",
+      "params": {
+        "basenamed": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "hfname": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "writeHashFile": {
+      "kind": "function",
+      "params": {
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "hfname": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "mdict": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.logs": {
+    "MyLogger": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "level": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "logger": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "flush": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "write": {
+          "params": {
+            "message": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "setup_logging": {
+      "kind": "function",
+      "params": {
+        "level": {
+          "default": "'info'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "logName": {
+          "default": "'/tmp/wadsworth.log'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "nLogs": {
+          "default": "30",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.messageParsers": {
+    "flatten": {
+      "kind": "function",
+      "params": {
+        "d": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "parent_key": {
+          "default": "''",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "sep": {
+          "default": "'_'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "parseJSON": {
+      "kind": "function",
+      "params": {
+        "db": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "hed": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "makeFlat": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "msg": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "tags": {
+          "default": "{}",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "parserFlatPacket": {
+      "kind": "function",
+      "params": {
+        "db": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "hed": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "msg": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "returnParsed": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "schema": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "timestampKey": {
+          "default": "'influx_ts'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "parserSimple": {
+      "kind": "function",
+      "params": {
+        "datatype": {
+          "default": "'float'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "db": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "hed": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "msg": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.multialarm": {
+    "Timeout": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "error_message": {
+              "default": "'Timeout'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "id_": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "seconds": {
+              "default": "1",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "handle_timeout": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "TimeoutError": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "id_": {
+              "default": "None",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "message": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    },
+    "alarm": {
+      "kind": "function",
+      "params": {
+        "args": {
+          "default": null,
+          "kind": "VAR_POSITIONAL"
+        },
+        "func": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "keys": {
+          "default": null,
+          "kind": "VAR_KEYWORD"
+        },
+        "sec": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "cancel": {
+      "kind": "function",
+      "params": {
+        "alarm": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.packetizer": {
+    "makeInfluxPacket": {
+      "kind": "function",
+      "params": {
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "fields": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "meas": {
+          "default": "''",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "tags": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "ts": {
+          "default": "datetime.datetime",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.pids": {
+    "check_if_running": {
+      "kind": "function",
+      "params": {
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "pname": {
+          "default": "'wadsworth'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.pingaling": {
+    "calcMedian": {
+      "kind": "function",
+      "params": {
+        "vals": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "ping": {
+      "kind": "function",
+      "params": {
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "host": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "median": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "port": {
+          "default": "22",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "repeats": {
+          "default": "7",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "timeout": {
+          "default": "1",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "waittime": {
+          "default": "0.5",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.rsyncer": {
+    "parseRsyncErr": {
+      "kind": "function",
+      "params": {
+        "errbuf": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "parseRsyncStats": {
+      "kind": "function",
+      "params": {
+        "outbuf": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "subpRsync": {
+      "kind": "function",
+      "params": {
+        "args": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "cmd": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "dest": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "src": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "timeout": {
+          "default": "600.0",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.serialComm": {
+    "encoder": {
+      "kind": "function",
+      "params": {
+        "msg": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "read_all": {
+      "kind": "function",
+      "params": {
+        "chunk_size": {
+          "default": "1024",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "port": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "serComm": {
+      "kind": "function",
+      "params": {
+        "cmds": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "host": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "port": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "timeout": {
+          "default": "1.0",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "serLocalComm": {
+      "kind": "function",
+      "params": {
+        "cmds": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "devpath": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "sParams": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "timeout": {
+          "default": "1.0",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "serWriter": {
+      "kind": "function",
+      "params": {
+        "msg": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "ser": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.utils.ssh": {
+    "SSHWrapper": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "connectOnInit": {
+              "default": "True",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "host": {
+              "default": "''",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "password": {
+              "default": "''",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "port": {
+              "default": "22",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "retries": {
+              "default": "5",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "timeout": {
+              "default": "30.0",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "username": {
+              "default": "''",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "closeConnection": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "timeout": {
+              "default": "3",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "closeSFTP": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "timeout": {
+              "default": "3.0",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "connect": {
+          "params": {
+            "maxtime": {
+              "default": "60",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "getFile": {
+          "params": {
+            "lfile": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "rfile": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "timeout": {
+              "default": "120.0",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "openSFTP": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "timeout": {
+              "default": "30.0",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "putFile": {
+          "params": {
+            "lfile": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "rfile": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "timeout": {
+              "default": "120.0",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "sendCommand": {
+          "params": {
+            "command": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "debug": {
+              "default": "False",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ligmos.utils.xmlschemas": {
+    "checkSample": {
+      "kind": "function",
+      "params": {
+        "basepath": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "packageName": {
+          "default": "'ligmos'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "topicname": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "checkSchema": {
+      "kind": "function",
+      "params": {
+        "basepath": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "packageName": {
+          "default": "'ligmos'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "topicname": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "findNamedSchema": {
+      "kind": "function",
+      "params": {
+        "schemaDict": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "schemaList": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "tname": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "schemaDicter": {
+      "kind": "function",
+      "params": {
+        "packageName": {
+          "default": "'ligmos'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "schemaBasePath": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.workers": {},
+  "ligmos.workers.confUtils": {
+    "assignComm": {
+      "kind": "function",
+      "params": {
+        "comm": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "commkey": {
+          "default": "'connection'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "conf": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "assignConf": {
+      "kind": "function",
+      "params": {
+        "backfill": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "conf": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "False",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "obj": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "assignPasses": {
+      "kind": "function",
+      "params": {
+        "conf": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "debug": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "passes": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "valChecks": {
+      "kind": "function",
+      "params": {
+        "kval": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.workers.connSetup": {
+    "connAMQ": {
+      "kind": "function",
+      "params": {
+        "amqlistener": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "amqtopics": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "baseid": {
+          "default": "'ligmos'",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "comm": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "connAMQ_simple": {
+      "kind": "function",
+      "params": {
+        "comm": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "listener": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "topics": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "connIDB": {
+      "kind": "function",
+      "params": {
+        "comm": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    },
+    "connIDB_simple": {
+      "kind": "function",
+      "params": {
+        "cobj": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.workers.defaultParser": {
+    "parseArguments": {
+      "kind": "function",
+      "params": {
+        "conf": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "descr": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "log": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "passes": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  },
+  "ligmos.workers.workerSetup": {
+    "toServeMan": {
+      "kind": "function",
+      "params": {
+        "conffile": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "conftype": {
+          "default": "<class 'ligmos.utils.classes.baseTarget'>",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "desc": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "enableCheck": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "extraargs": {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "log": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "logfile": {
+          "default": "True",
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        "passfile": {
+          "default": null,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      }
+    }
+  }
+}

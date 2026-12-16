@@ -8,7 +8,6 @@
 #
 #  @author: rhamilton
 
-from __future__ import division, print_function, absolute_import
 
 import io
 import csv
@@ -77,7 +76,7 @@ def readHashFile(hfname, debug=False, basenamed=False):
 
     dat = {}
     try:
-        with open(hfname, 'r') as csvfile:
+        with open(hfname, 'r', encoding='utf-8') as csvfile:
             reader = csv.reader(csvfile)
             for row in reader:
                 if basenamed is True:
@@ -97,7 +96,7 @@ def writeHashFile(mdict, hfname, debug=False):
     """
     """
     try:
-        with open(hfname, 'w') as csvfile:
+        with open(hfname, 'w', encoding='utf-8') as csvfile:
             writer = csv.writer(csvfile)
             # Check for a potentially empty directory, and empty file list
             if len(mdict) != 0:

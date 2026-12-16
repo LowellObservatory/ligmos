@@ -8,7 +8,6 @@
 #
 #  @author: rhamilton
 
-from __future__ import division, print_function, absolute_import
 
 import re
 import glob
@@ -128,8 +127,7 @@ def checkDir(loc, debug=False):
         if debug is True:
             print("%s doesn't exist!" % (fqloc))
         return False, fqloc
-    else:
-        return True, fqloc
+    return True, fqloc
 
 
 def checkOutDir(outdir, getList=True):
@@ -171,45 +169,44 @@ def checkFreeSpace(loc, debug=False):
         if debug is True:
             print("Fatal Error: %s doesn't exist!" % (loc))
         return None
-    else:
-        try:
-            # TODO: statvfs kinda sucks and I should replace this with psutil
-            osstatvfs = statvfs(fqloc)
-        except Exception as e:
-            if debug is True:
-                print("Unknown Error: %s" % (str(e)))
-            return None
-
+    try:
+        # TODO: statvfs kinda sucks and I should replace this with psutil
+        osstatvfs = statvfs(fqloc)
+    except Exception as e:
         if debug is True:
-            print("Checking free space at %s ..." % (fqloc))
+            print("Unknown Error: %s" % (str(e)))
+        return None
 
-        # Check overall size, originally in bytes so /1024./1024./1024. == GiB
-        # Cribbing from the IEEE:
-        #   f_frsize   Fundamental file system block size [in bytes].
-        #   f_blocks   Total num of blocks on file system in units of f_frsize.
-        #   f_bfree    Total num of free blocks.
-        #   f_bavail   Num of free blocks available to non-privileged process.
-        total = (osstatvfs.f_frsize * osstatvfs.f_blocks)/1024./1024./1024.
+    if debug is True:
+        print("Checking free space at %s ..." % (fqloc))
 
-        # Check free, same as above. NEED .f_bavail because
-        #   .f_bfree is counting some space that's actually reserved
-        free = (osstatvfs.f_frsize * osstatvfs.f_bavail)/1024./1024./1024.
+    # Check overall size, originally in bytes so /1024./1024./1024. == GiB
+    # Cribbing from the IEEE:
+    #   f_frsize   Fundamental file system block size [in bytes].
+    #   f_blocks   Total num of blocks on file system in units of f_frsize.
+    #   f_bfree    Total num of free blocks.
+    #   f_bavail   Num of free blocks available to non-privileged process.
+    total = (osstatvfs.f_frsize * osstatvfs.f_blocks)/1024./1024./1024.
 
-        if debug is True:
-            print("Total: %.2f\nFree: %.2f" % (total, free))
-            print("%.0f%% remaining" % (100. * free/total))
+    # Check free, same as above. NEED .f_bavail because
+    #   .f_bfree is counting some space that's actually reserved
+    free = (osstatvfs.f_frsize * osstatvfs.f_bavail)/1024./1024./1024.
 
-        # Make it a bit more clear what is what via a dictionary
-        retdict = {'path': None,
-                   'total': None,
-                   'free': None,
-                   'percentfree': None}
-        retdict['path'] = loc
-        retdict['total'] = total
-        retdict['free'] = free
-        retdict['percentfree'] = np.around(free/total, decimals=2)
+    if debug is True:
+        print("Total: %.2f\nFree: %.2f" % (total, free))
+        print("%.0f%% remaining" % (100. * free/total))
 
-        return retdict
+    # Make it a bit more clear what is what via a dictionary
+    retdict = {'path': None,
+               'total': None,
+               'free': None,
+               'percentfree': None}
+    retdict['path'] = loc
+    retdict['total'] = total
+    retdict['free'] = free
+    retdict['percentfree'] = np.around(free/total, decimals=2)
+
+    return retdict
 
 
 def deleteOldFiles(fdict):

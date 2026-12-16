@@ -18,7 +18,6 @@ controlled via a PID file in /tmp/ as well as some command line options to
 kill/restart the process.
 """
 
-from __future__ import division, print_function, absolute_import
 
 from . import defaultParser
 from ..utils import common, logs, confparsers, classes
