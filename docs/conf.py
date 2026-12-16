@@ -11,7 +11,11 @@ sys.path.insert(0, os.path.abspath('..'))
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'ligmos'
-copyright = '2024, Lowell Observatory'
+# 'copyright' is a CPython builtin (with 'credits' and 'license'), so this
+# shadows it, but the name is a Sphinx config contract (the HTML footer)
+# and cannot be renamed.
+# pylint: disable-next=redefined-builtin
+copyright = '2026, Lowell Observatory'
 author = 'Lowell Observatory'
 release = '0.5'
 
