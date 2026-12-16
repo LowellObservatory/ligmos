@@ -96,7 +96,7 @@ def raiseTimeout(signum, frame):
     raise TimeoutException
 
 
-class alarming(object):
+class alarming:
     """A class to contain an alarm instance.
 
     This class creates and maintans an alarm instance

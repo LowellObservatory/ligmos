@@ -15,7 +15,7 @@ Further description.
 
 from importlib.resources import files
 from os import listdir
-from os.path import isdir, basename
+from os.path import basename
 
 import xmlschema as xmls
 
@@ -77,7 +77,7 @@ def checkSchema(topicname, packageName="ligmos", basepath=None):
         print("Problem with schema for topic %s!" % (topicname))
         print(str(err))
         return None
-    except OSError as err:
+    except OSError:
         print("Schema %s not found!" % (sf))
         return None
 
@@ -98,7 +98,7 @@ def checkSample(topicname, packageName="ligmos", basepath=None):
         #   exist, catch the exception and return 'None' to show that
         #   the schema didn't exist where it was expected
         xmlstr = ""
-        with open(sf, 'r') as f:
+        with open(sf, 'r', encoding='utf-8') as f:
             xmlstr = f.read()
         return xmlstr
     except xmls.exceptions.XMLSchemaException:
@@ -128,9 +128,12 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
         schname = basename(tsch)
 
         # Strip the file extension off of it!
+        # Only .xsd files are schemas; anything else gets skipped
+        dirBail = False
         if schname.lower().endswith(".xsd"):
             schname = schname[:-4]
-            dirBail = False
+        else:
+            dirBail = True
 
         # if schemaBasePath is None:
         #     if pkgr.resource_isdir('ligmos', spath):
@@ -166,6 +169,11 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
                     #   be in the packets themselves
                     vtag = vtag.replace("_", ".")
                     #print("Schema: %s\nTag: %s" % (origtag, vtag))
+                else:
+                    # An "@"-prefixed tail with no underscore isn't a valid
+                    #   version tag; treat it like a plain schema
+                    origtag = schname
+                    vtag = None
             else:
                 origtag = schname
                 vtag = None
@@ -180,7 +188,7 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
                     versionedSchema = {vtag: schema}
                     # Make sure that if we have a version tag, we don't
                     #   clobber something else already stored
-                    if origtag in sdict.keys():
+                    if origtag in sdict:
                         existingEntry = sdict[origtag]
                         existingEntry.update(versionedSchema)
                         sdict.update({origtag: existingEntry})
@@ -193,7 +201,7 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
                 print("xmlschema error!")
                 print(str(err))
                 print("Schema for topic %s has been abandoned!" % (schname))
-            except xmls.etree.ParseError as err:
+            except xmls.exceptions.ParseError as err:
                 print("xmlschema error!")
                 print(str(err))
                 print("Schema for topic %s has been abandoned!" % (schname))

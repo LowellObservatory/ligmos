@@ -42,7 +42,7 @@ def dateDiff(fstr, debug=False):
     if isinstance(dtobj, dt.datetime):
         dtts = dt.datetime.timestamp(dtobj)
         now = dt.datetime.timestamp(dt.datetime.utcnow())
-        diff = (now - dtts)
+        diff = now - dtts
 
         if debug is True:
             print(dstr, dtobj, dtts, now, diff)

@@ -105,10 +105,10 @@ class amqHelper():
                     print("Subscribing to:")
                     print(self.topics)
                     self.subscribe(topic=self.topics)
-        except stomp.exception.NotConnectedException as err:
+        except stomp.exception.NotConnectedException:
             self.conn = None
             print("STOMP.py not connected!")
-        except stomp.exception.ConnectFailedException as err:
+        except stomp.exception.ConnectFailedException:
             self.conn = None
             print("STOMP.py connection failed!")
         except stomp.exception.StompException as err:

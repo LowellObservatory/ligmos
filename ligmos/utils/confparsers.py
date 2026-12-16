@@ -27,7 +27,8 @@ def rawParser(confname):
     config = None
     try:
         config = conf.ConfigParser()
-        config.read_file(open(confname, 'r'))
+        with open(confname, 'r', encoding='utf-8') as f:
+            config.read_file(f)
     except IOError as err:
         print("ERROR: Configuration file %s not found!" % (confname))
         print(str(err))
@@ -68,10 +69,9 @@ def parseConfig(conffile, confclass, passfile=None, debug=True,
         if passwords is None:
             # Again, make it the caller's problem to watch/fix.
             return None, None
-        else:
-            # Search for commonality between the password and config
-            #   sections, and add passwords where they match
-            config = confutils.assignPasses(config, passwords)
+        # Search for commonality between the password and config
+        #   sections, and add passwords where they match
+        config = confutils.assignPasses(config, passwords)
 
     # Order of operations is important!
     #   By checking the enabled status here, we can check to see if the
@@ -141,6 +141,9 @@ def checkCommon(cfg):
     sects = cfg.keys()
 
     for tag in commonTags:
+        # All tags in commonTags are covered by the if/elif chain below;
+        #   this just keeps pylint honest about the definition
+        objtype = None
         if tag in ['database-', 'broker-']:
             objtype = classes.baseTarget
         elif tag in ['queue-']:
@@ -229,10 +232,7 @@ def regroupConfig(config, groupKey='instrument', ekeys=None, delim="_"):
         if inst is not None:
             # Does this instrument already exist in our final dict?
             #   If so, grab all of the defined devices so far
-            if inst in perInst.keys():
-                iDevices = perInst[inst]
-            else:
-                iDevices = {}
+            iDevices = perInst.get(inst, {})
 
             iDevices.update({keytags: config[csect]})
             perInst.update({inst: iDevices})

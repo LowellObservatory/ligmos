@@ -15,7 +15,6 @@ Further description.
 
 
 import time
-import json
 from uuid import uuid4
 from copy import deepcopy
 from collections import OrderedDict
@@ -67,6 +66,9 @@ class ParrotSubscriber(ConnectionListener):
             print(body)
             badMsg = True
 
+        # Initialized up front so a message that fails to parse below
+        #   prints None instead of crashing on an undefined variable
+        res = None
         if badMsg is False:
             try:
                 if self.dictify is True:
@@ -291,6 +293,7 @@ class queueMaintainer(LIGBaseConsumer):
             self.specialXMLMap.update({self.cmdTopic: self.queueAdd})
         self.specialXMLTopics = list(self.specialXMLMap.keys())
 
+    # pylint: disable-next=unused-argument
     def queueAdd(self, parsedPacketInfo, db=None):
         """
         NOTE: parsedPacketInfo is really a tuple since it's coming in from
@@ -301,10 +304,8 @@ class queueMaintainer(LIGBaseConsumer):
 
         db=None is needed for ligmos LIGBaseConsumer compatibility!!
         """
-        originTopic = parsedPacketInfo[0]
-        timestamp = parsedPacketInfo[1]
-        timePrecision = parsedPacketInfo[2]
-        parsedDict = parsedPacketInfo[3]
+        # Only the fields dict (index 3) is needed here
+        _, _, _, parsedDict = parsedPacketInfo
 
         if parsedDict != {}:
             # Track the time it was on the queue for later diagnostics.

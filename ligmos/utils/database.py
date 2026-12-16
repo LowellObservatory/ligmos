@@ -27,12 +27,11 @@ try:
 except (ImportError, ModuleNotFoundError) as err:
     influxdb = None
 
-from . import alarms
-
 
 class influx2obj():
     """
     """
+    # pylint: disable-next=unused-argument
     def __init__(self, tablename=None, connect=True,
                  host='localhost', port=8086,
                  user='marty', pw='mcfly'):
@@ -125,7 +124,7 @@ class influxobj():
                         print(err.content)
                         self.client = None
                         res = False
-            except RCE as err:
+            except RCE:
                 print("Fatal Connection Error!")
                 print("Is InfluxDB running?")
                 # sys.exit(-1)
@@ -198,6 +197,8 @@ def queryConstructor(dbq, debug=False):
     Allows grouping of the results by a SINGLE tag with multiple values.
     No checking if you want all values for a given tag, so be explicit for now.
     """
+    # Default to a one-hour lookback if rangehours isn't a usable string
+    dtime = 1
     if isinstance(dbq.rangehours, str):
         try:
             dtime = int(dbq.rangehours)
@@ -260,6 +261,9 @@ def queryConstructor(dbq, debug=False):
                 query += '"%s"=\'%s\')' % (tagnames, tagvals)
 
         return query
+
+    # Non-InfluxDB query types aren't implemented yet
+    return None
 
 
 def getResultsDataFrame(query, debug=False):

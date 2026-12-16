@@ -40,14 +40,13 @@ def check_if_running(pname='wadsworth', debug=False):
     for loc in locs:
         try:
             tfile = loc + '/' + pname.lower() + '.pid'
-            f = open(tfile)
             # If that worked, then save the PID and the filename
             #   Saving them as lists in case multiples are found
             #   Save the filename AFTER the PID in case there's crud
             #   in the PID file other than just an int-string
-            pid.append(int(f.readline()))
+            with open(tfile, encoding='utf-8') as f:
+                pid.append(int(f.readline()))
             found.append(tfile)
-            f.close()
         except IOError:
             # Move along, this was not the file we were looking for
             pass
@@ -89,10 +88,10 @@ def check_if_running(pname='wadsworth', debug=False):
                                                                        each))
                                 running_pid = each
             else:
-                print("Stale PID %d found. Removing it." % (pid[i]))
+                print("Stale PID %d found. Removing it." % (each))
                 try:
-                    os.remove(pid[i])
+                    os.remove(each)
                 except OSError:
-                    print("File %s was unremovable!" % (pid[i]))
+                    print("File %s was unremovable!" % (each))
 
     return running_pid

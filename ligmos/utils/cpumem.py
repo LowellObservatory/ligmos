@@ -105,7 +105,7 @@ def checkProcess(name='lois'):
                       'terminal': pd['terminal'],
                       'username': pd['username']}
                 piddict.update({p.pid: rd})
-        if piddict == {}:
+        if not piddict:
             # This means we didn't find anything, but tried, so panic
             piddict = {"ProcessNotFound": True}
     else:
