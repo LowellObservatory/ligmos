@@ -94,18 +94,23 @@ setup(
 
         # Indicate who your project is intended for
         'Intended Audience :: Developers',
-        'Topic :: Software Development :: Build Tools',
+        'Intended Audience :: Science/Research',
 
         # Pick your license as you wish
         'License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)',
 
+        'Operating System :: POSIX :: Linux',
+
         # Specify the Python versions you support here. In particular, ensure
         # that you indicate whether you support Python 2, Python 3 or both.
-        'Programming Language :: Python :: 3.8',
+        'Programming Language :: Python :: 3',
         'Programming Language :: Python :: 3.9',
         'Programming Language :: Python :: 3.10',
         'Programming Language :: Python :: 3.11',
         'Programming Language :: Python :: 3.12',
+        'Programming Language :: Python :: 3.13',
+
+        'Topic :: Scientific/Engineering',
     ],
 
     # This field adds keywords for your project which will appear on the
@@ -113,6 +118,9 @@ setup(
     #
     # Note that this is a string of words separated by whitespace, not a list.
     keywords='',  # Optional
+
+    # Minimum Python version supported.
+    python_requires='>=3.9',
 
     # You can just specify package directories manually here if your project is
     # simple. Or you can use find_packages().
@@ -142,7 +150,10 @@ setup(
                       'xmlschema',
                       'pandas',
                       'pyserial',
-                      'json2xml'],
+                      'json2xml',
+                      'ephem',
+                      'requests',
+                      'pytz'],
 
     # List additional groups of dependencies here (e.g. development
     # dependencies). Users will be able to install these using the "extras"
@@ -153,8 +164,8 @@ setup(
     # Similar to `install_requires` above, these must be valid existing
     # projects.
     extras_require={  # Optional
-        'dev': ['check-manifest'],
-        'test': ['coverage'],
+        'dev': ['check-manifest', 'pylint'],
+        'test': ['coverage', 'pytest'],
     },
 
     # If there are data files included in your packages that need to be
@@ -162,7 +173,8 @@ setup(
     #
     # If using Python 2.6 or earlier, then these have to be included in
     # MANIFEST.in as well.
-    package_data={'ligmos': ['schemas/*.xsd']},
+    package_data={'ligmos': ['schemas/*.xsd',
+                             'schemas/xmlsamples/*.xml']},
 
     # Although 'package_data' is the preferred approach, in some case you may
     # need to place data files outside of your packages. See:

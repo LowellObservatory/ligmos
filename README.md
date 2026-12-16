@@ -1,7 +1,7 @@
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/300ef9d970c44328bde4d1c0a0d68a74)](https://www.codacy.com/gh/LowellObservatory/ligmos/dashboard?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=LowellObservatory/ligmos&amp;utm_campaign=Badge_Grade)
 
 You'll definitely need:
-- python 3.6 or greater.
+- python 3.9 or greater.
 
 You'll also probably need:
 - libffi-dev
@@ -18,3 +18,14 @@ Then attept to actually install ligmos:
 pip install -e .
 
 and look for any compilation/installation failures for the dependencies.
+
+## Development / testing
+
+To run the test suite:
+
+    pip install -e .[test]
+    pytest
+
+`tests/api_snapshot.json` records the public API surface (function/class
+names, parameters, defaults). If a change alters the public API, this file
+must be regenerated and the change called out in the PR description.
