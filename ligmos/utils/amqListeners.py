@@ -8,9 +8,17 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""ActiveMQ listener classes for STOMP message handling.
 
-Further description.
+This module provides listener classes that handle incoming STOMP messages
+from ActiveMQ brokers. Listeners can parse, validate, and route messages
+based on their content and destination topics.
+
+Classes:
+    silentSubscriber: Minimal listener for publish-only operations
+    ParrotSubscriber: Default subscriber that prints messages
+    LIGBaseConsumer: Base class for database-storing consumers
+    queueMaintainer: Queue management and maintenance listener
 """
 
 
@@ -27,13 +35,17 @@ from . import messageParsers as mp
 
 
 class silentSubscriber(ConnectionListener):
-    """
-    Silent, but deadly (if you don't realize it is fully silent)
+    """Silent STOMP message listener.
 
+    Silent, but deadly (if you don't realize it is fully silent).
     Used primarily when you need to publish but not really listen.
+    This listener performs no operations on incoming messages.
+
+    Inherits from:
+        ConnectionListener: Base STOMP connection listener
     """
     def __init__(self):
-        pass
+        """Initialize silent subscriber with no configuration."""
 
 
 class ParrotSubscriber(ConnectionListener):
@@ -41,6 +53,12 @@ class ParrotSubscriber(ConnectionListener):
     Default subscriber that will at least print out stuff
     """
     def __init__(self, dictify=True, baseid='ligmos'):
+        """Initialize parrot subscriber.
+
+        Args:
+            dictify: Convert XML to dict. Defaults to True
+            baseid: Base identifier for this subscriber. Defaults to 'ligmos'
+        """
         self.dictify = dictify
         self.baseid = baseid
 
@@ -111,9 +129,10 @@ class LIGBaseConsumer(ConnectionListener):
                  tXML=None, tFloat=None, tStr=None, tBool=None,
                  tSpecial=None, tkXMLSpecial=None, tJSON=None):
         """
-        tXML: messages that can be fully parsed by an XML schema and stored
-        kXML: messages that can be parsed with an XML schema, but then
-              require further work (usually due to the use of tags)
+        Parameters:
+            tXML: messages that can be fully parsed by an XML schema and stored
+            kXML: messages that can be parsed with an XML schema, but then
+                require further work (usually due to the use of tags)
         """
         # This should be a *dict* mapping the topic name to a bound method
         #   that is the special/specific parser for that topic.  That lets us

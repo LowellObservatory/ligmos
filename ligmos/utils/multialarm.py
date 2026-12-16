@@ -1,18 +1,19 @@
 # -*- coding: utf-8 -*-
 
-"""alarm.py: Permits multiple SIGALRM events to be queued.
+"""Multiple alarm handling with SIGALRM support.
 
-Uses a `heapq` to store the objects to be called when an alarm signal is
-raised, so that the next alarm is always at the top of the heap.
+This module provides a context manager for setting multiple concurrent
+timeouts using Python's SIGALRM signal. Unlike the standard alarm()
+function which only supports one timer, this allows multiple named
+timers to be active simultaneously.
 
-I didn't write the majority of this, I found it on StackOverflow and then
-cleaned up the formatting to satisfy my PyLint settings.
+Classes:
+    TimeoutError: Exception raised when timeout occurs
+    Timeout: Context manager for timeout handling
 
-From StackOverflow
-https://stackoverflow.com/a/34999808
-
-which itself is a lightly modified version of MIT licensed ActiveState/Code
-https://github.com/ActiveState/code/tree/master/recipes/Python/577600_Queue_managing_multiple_SIGALRM_alarms
+Functions:
+    alarm: Set a callback to be called after specified seconds
+    cancel: Cancel a previously set alarm
 """
 
 
@@ -46,7 +47,7 @@ class TimeoutError(Exception):
 
 
 class Timeout:
-    ''' id_ allows for nested timeouts. '''
+    ''' ``id_`` allows for nested timeouts. '''
     def __init__(self, id_=None, seconds=1, error_message='Timeout'):
         self.this_alarm = None
         self.seconds = seconds

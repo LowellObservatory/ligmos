@@ -8,8 +8,7 @@
 #
 #  @author: rhamilton
 
-"""Classes and functions used by any and all servants.
-"""
+"""Classes and functions used by any and all servants."""
 
 
 import sys
@@ -71,35 +70,58 @@ class processDescription():
 
 
 class HowtoStopNicely():
-    """Class to catch signals and trigger the instantiating process to exit.
-
-    Takes no arguments, but contains a few parameters to help pass
-    the process information around.
-
-    When ``SIGHUP``, ``SIGINT``, or ``SIGTERM`` is issued,
-    :func:`signal_handler` will be called which will set ``halt`` to True.
-
-    .. warning::
-        It is the instantiating process' problem to periodically check if
-        ``halt`` has been set to True and to act accordingly.
-
+    """Signal handler for graceful process termination.
+    
+    This class sets up signal handlers to catch termination signals
+    (SIGHUP, SIGINT, SIGTERM) and sets a flag that allows the main
+    process to exit cleanly. It's designed for long-running daemon
+    processes that need to shut down gracefully.
+    
+    The class catches the following signals:
+        - SIGHUP: Hangup signal (not available on Windows)
+        - SIGINT: Interrupt signal (Ctrl+C)
+        - SIGTERM: Termination signal
+    
+    Warning:
+        The instantiating process must periodically check the ``halt``
+        attribute and exit when it becomes True. The signal handler
+        only sets the flag; it does not force termination.
+    
     Attributes:
-        pidfile (:obj:`str`)
-            String containing the path to the active PID sentinel file.
-            Defaults to :obj:`None` and must be set after the class is inited.
-        halt (:obj:`bool`)
-            Bool representing whether the calling function should stop
-            (== True) or continue onwards (== False).
-
-    .. note::
-        ``kill PID`` will issue ``SIGTERM``, and this will handle it
-        gracefully so a clean start is possible.
-
-        ``kill -9`` will issue ``SIGKILL`` and can never be caught.
-        The logic in :func:`dataservants.utils.pids.check_if_running`
-        should let the process start again, though.
+        pidfile: Path to the PID sentinel file. Must be set after
+            initialization. Defaults to None.
+        halt: Boolean flag indicating whether termination has been
+            requested. Check this in your main loop. Defaults to False.
+    
+    Note:
+        - ``kill PID`` sends SIGTERM, which is caught gracefully
+        - ``kill -9`` (SIGKILL) cannot be caught and will force
+          immediate termination
+        - On Windows, SIGHUP is not available and will be skipped
+    
+    Example:
+        import time
+        from ligmos.utils.common import HowtoStopNicely
+        
+        runner = HowtoStopNicely()
+        runner.pidfile = '/tmp/mypid.pid'
+        
+        while not runner.halt:
+            # Do work
+            time.sleep(1)
+        
+        # Clean shutdown
+        print("Shutting down gracefully...")
     """
     def __init__(self):
+        """Initialize signal handlers for graceful process termination.
+        
+        Registers signal handlers for SIGHUP, SIGINT, and SIGTERM.
+        On Windows, SIGHUP registration is skipped as it's not available.
+        
+        Example:
+            runner = HowtoStopNicely()
+        """
         # Set up signal handling before anything else!
         self.pidfile = None
         self.halt = False
@@ -123,12 +145,10 @@ class HowtoStopNicely():
         to know that someone wants it to stop.
 
         Args:
-            signum (:obj:`int`)
-                A signal number indicating which signal was recieved.
+            signum: A signal number indicating which signal was recieved.
                 See :obj:`signal` for details or in a terminal look
                 at the output of ``kill -l``.
-            frame (:obj:`frame`)
-                Stack frame of where the interrupt occured.
+            frame: Stack frame of where the interrupt occured.
         """
         # Python3's signal module is way nicer...
         try:
@@ -151,11 +171,10 @@ def nicerExit(err=None):
     :obj:`sys.stdout` and :mod:`obj.stderr`.
 
     Args:
-        err (:obj:`Exception` or :obj:`str`)
-            Could be either data type, depending on how it is called.
-            Defaults to None, indicating a clean exit.  If it is not None,
-            then :func:`sys.exit` will be called with ``-1`` and a traceback
-            might ensue, depending on your settings.
+        err: Could be either Exception or str data type, depending on how
+            it is called. Defaults to None, indicating a clean exit.
+            If it is not None, then :func:`sys.exit` will be called with
+            ``-1`` and a traceback might ensue, depending on your settings.
     """
     cond = 0
     if err is not None:
@@ -170,6 +189,14 @@ def nicerExit(err=None):
 
 
 def printPreamble(p, idict):
+    """Print process preamble information.
+
+    Helps to put context on when things are stopped/started/restarted.
+
+    Args:
+        p: Process ID
+        idict: Instrument dictionary
+    """
     # Helps to put context on when things are stopped/started/restarted
     print("Current PID: %d" % (p))
 

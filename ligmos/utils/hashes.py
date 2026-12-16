@@ -25,11 +25,41 @@ except ImportError:
 
 
 def hashfunc(fname, bsize=2**25, htype='xx64', debug=False):
-    """
-    Given a filename, an optional block/chunk size to read, and a hash type,
-    compute the (non-cryptographic!) hash and return it to the caller.
-
-    blocksize (bsize) is given in bytes, so /1024 = kilobytes
+    """Compute hash of a file using specified algorithm.
+    
+    Computes the hash of a file by reading it in blocks to handle
+    large files efficiently. Supports multiple hash algorithms including
+    xxHash (fastest), SHA-1, MD5, and SHA-2/SHA-3 family.
+    
+    Args:
+        fname: Path to the file to hash
+        bsize: Block size in bytes for reading file. Larger values
+            may be faster for large files. Defaults to 2**25 (32MB)
+        htype: Hash algorithm to use. Options:
+            - 'xx64': xxHash 64-bit (default, fastest)
+            - 'sha1': SHA-1
+            - 'md5': MD5
+            - 'sha256': SHA-256
+            - 'sha512': SHA-512
+            - 'sha3_256': SHA-3 256-bit
+            - 'sha3_512': SHA-3 512-bit
+            Defaults to 'xx64'
+        debug: Print debug information about hash algorithm selection.
+            Defaults to False
+    
+    Returns:
+        str: Hexadecimal hash string
+    
+    Raises:
+        FileNotFoundError: If fname does not exist
+        IOError: If file cannot be read
+    
+    Example:
+        >>> hash = hashfunc('/path/to/file.txt')
+        >>> print(hash)
+        'a1b2c3d4...'
+        
+        >>> hash = hashfunc('/path/to/file.txt', htype='sha256')
     """
     if htype.lower() == 'xx64':
         if xxhash is not None:

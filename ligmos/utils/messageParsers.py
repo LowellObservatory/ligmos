@@ -8,9 +8,17 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Message parsing utilities for various data formats.
 
-Further description.
+This module provides functions for parsing and flattening messages
+in different formats (XML, JSON, plain text) for database storage
+and further processing.
+
+Functions:
+    flatten: Flatten nested dictionary structure
+    parserFlatPacket: Parse and flatten XML packet
+    parserSimple: Simple parser for basic messages
+    parseJSON: Parse JSON message and optionally flatten
 """
 
 
@@ -48,13 +56,21 @@ def _strtobool(val):
 
 
 def flatten(d, parent_key='', sep='_'):
-    """
-    Thankfully StackOverflow exists because I'm too tired to write out this
-    logic myself and now I can just use this:
-    https://stackoverflow.com/a/6027615
-    With thanks to:
-    https://stackoverflow.com/users/1897/imran
-    https://stackoverflow.com/users/1645874/mythsmith
+    """Flatten nested dictionary structure.
+
+    Recursively flattens a nested dictionary by joining keys with separator.
+
+    Args:
+        d: Dictionary to flatten
+        parent_key: Parent key prefix. Defaults to ''
+        sep: Key separator. Defaults to '_'
+
+    Returns:
+        Dict: Flattened dictionary with joined keys
+
+    Example:
+        >>> flatten({'a': {'b': 1}})
+        {'a_b': 1}
     """
     items = []
     for k, v in d.items():
@@ -299,17 +315,17 @@ def parseJSON(hed, msg, makeFlat=True, tags={}, db=None, debug=False):
     With makeFlat=True, this will very closely resemble the setup that
     the PWI4 values arrive in and let us use most of the same codepath.
 
-    TODO: Consider the usage of json2xml to scab in schema based checking
+    TODO: Consider the usage of json2xml to scab in schema based checking::
 
-    from json2xml import json2xml
-    from json2xml.utils import readfromurl, readfromstring, readfromjson
+        from json2xml import json2xml
+        from json2xml.utils import readfromurl, readfromstring, readfromjson
 
-    j = '{"id":1,"current":0.020,"voltage":117.1,"act_power":0.0,
-          "aprt_power":2.4,"pf":0.00,"freq":60.0,"calibration":"factory"}'
-    d = readfromstring(j)
-    d.update({"name": "casspwr1"})
-    thisXML = json2xml.Json2xml(d, wrapper="shelly_pwrmon").to_xml()
-    ...
+        j = '{"id":1,"current":0.020,"voltage":117.1,"act_power":0.0,
+              "aprt_power":2.4,"pf":0.00,"freq":60.0,"calibration":"factory"}'
+        d = readfromstring(j)
+        d.update({"name": "casspwr1"})
+        thisXML = json2xml.Json2xml(d, wrapper="shelly_pwrmon").to_xml()
+        ...
 
     """
     topic = os.path.basename(hed['destination'])

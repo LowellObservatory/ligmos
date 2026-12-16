@@ -8,9 +8,10 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""XML schema validation utilities.
 
-Further description.
+This module provides XML schema validation functions using xmlschema
+library for validating message formats.
 """
 
 from importlib.resources import files
@@ -21,7 +22,29 @@ import xmlschema as xmls
 
 
 def findNamedSchema(schemaList, schemaDict, tname):
-    """
+    """Find an XML schema by topic name.
+    
+    Searches for an XML schema definition matching the given topic name.
+    First attempts exact match in schemaDict, then falls back to prefix
+    matching across all available schemas.
+    
+    Args:
+        schemaList: List of available schema names
+        schemaDict: Dictionary mapping schema names to XMLSchema objects
+        tname: Topic name to search for
+    
+    Returns:
+        XMLSchema object if found, None otherwise
+    
+    Note:
+        If multiple schemas match the prefix, the first match is used
+        and a warning is printed. If no match is found, returns None.
+
+    Example::
+
+        schema = findNamedSchema(schema_list, schema_dict, 'instrument.status')
+        if schema:
+            schema.validate(data)
     """
     print("schemaList: ", schemaList)
     print("schemaDict: ", schemaDict)

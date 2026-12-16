@@ -8,9 +8,10 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Rsync utility wrappers.
 
-Further description.
+This module provides wrapper functions for rsync operations
+for file synchronization.
 """
 
 
@@ -18,8 +19,18 @@ import subprocess as sub
 
 
 def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
-    """
-    rsync, called via subprocess to get at the binary on the local machine
+    """Execute rsync command via subprocess.
+
+    Args:
+        src: Source path
+        dest: Destination path
+        cmd: Rsync command. Defaults to 'rsync'
+        args: Additional arguments. Defaults to None
+        timeout: Timeout in seconds. Defaults to 600.
+        debug: Debug flag. Defaults to True
+
+    Returns:
+        Tuple of (return_code, output_string)
     """
     if cmd is None:
         cmd = 'rsync'
@@ -84,7 +95,22 @@ def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
 
 
 def parseRsyncErr(errbuf):
-    """
+    """Extract error message from rsync stderr output.
+    
+    Parses rsync error output to extract the primary error message.
+    Handles both bytes and string input, decoding bytes as UTF-8.
+    
+    Args:
+        errbuf: rsync stderr output as bytes or string
+    
+    Returns:
+        str or None: Extracted error message, or None if no error found.
+            If rsync error format detected, returns the message.
+            Otherwise returns the first line of output.
+    
+    Example:
+        err = parseRsyncErr(b"rsync: failed to open 'file.txt'")
+        # Returns: "rsync: failed to open 'file.txt'"
     """
     # We're in Python 3 territory, so err.stderr is a bytestring!
     if isinstance(errbuf, bytes) is True:

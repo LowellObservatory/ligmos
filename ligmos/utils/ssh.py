@@ -24,6 +24,24 @@ class SSHWrapper():
     def __init__(self, host='', username='',
                  port=22, password='', retries=5, timeout=30.,
                  connectOnInit=True):
+        """Initialize SSH wrapper with connection parameters.
+        
+        Sets up SSH client configuration and optionally establishes
+        the initial connection.
+        
+        Args:
+            host: Target hostname or IP address. Defaults to ''
+            username: SSH username for authentication. Defaults to ''
+            port: SSH port number. Defaults to 22
+            password: SSH password for authentication. Defaults to ''
+            retries: Number of connection retry attempts. Defaults to 5
+            timeout: Connection timeout in seconds. Defaults to 30.0
+            connectOnInit: Whether to establish connection immediately.
+                Defaults to True
+        
+        Example:
+            ssh = SSHWrapper('host.com', 'user', password='secret')
+        """
         self.host = host
         self.username = username
         self.port = port
@@ -41,7 +59,14 @@ class SSHWrapper():
             self.connect()
 
     def connect(self, maxtime=60):
-        """
+        """Establish SSH connection with retry logic.
+        
+        Attempts to connect to the remote host with exponential backoff.
+        Uses multialarm.Timeout to prevent hanging connections.
+        
+        Args:
+            maxtime: Maximum time to spend attempting connection
+                in seconds. Defaults to 60
         """
         # Hardcoded wait/timeout of 10 seconds for SSH connection
         #   BUT, that timeout is pretty janky and doesn't always
@@ -89,7 +114,11 @@ class SSHWrapper():
                     time.sleep(3)
 
     def closeConnection(self, timeout=3):
-        """
+        """Close the SSH connection.
+        
+        Args:
+            timeout: Maximum time to wait for connection close
+                in seconds. Defaults to 3
         """
         try:
             with multialarm.Timeout(id_="SSHClose", seconds=timeout):
@@ -101,7 +130,11 @@ class SSHWrapper():
                 print("SSH connection close failed? WTF?")
 
     def openSFTP(self, timeout=30.):
-        """
+        """Open an SFTP session on the SSH connection.
+        
+        Args:
+            timeout: Maximum time to wait for SFTP session open
+                in seconds. Defaults to 30.0
         """
         try:
             with multialarm.Timeout(id_="SFTPOpen", seconds=timeout):
@@ -113,7 +146,11 @@ class SSHWrapper():
                 print("Could not open SFTP connection")
 
     def closeSFTP(self, timeout=3.):
-        """
+        """Close the SFTP session.
+        
+        Args:
+            timeout: Maximum time to wait for SFTP session close
+                in seconds. Defaults to 3.0
         """
         try:
             with multialarm.Timeout(id_="SFTPClose", seconds=timeout):
@@ -164,7 +201,18 @@ class SSHWrapper():
         return None
 
     def sendCommand(self, command, debug=False):
-        """
+        """Execute a command on the remote host via SSH.
+        
+        Args:
+            command: Shell command to execute
+            debug: Whether to print command output line by line.
+                Defaults to False
+        
+        Returns:
+            tuple: (exit_status, stdout_data, stderr_data) where:
+                - exit_status: Command exit code (None if no connection)
+                - stdout_data: Standard output as string
+                - stderr_data: Standard error as string (always None)
         """
         ses, stdout_data, stderr_data = None, None, None
         if self.ssh:
