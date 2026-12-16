@@ -412,23 +412,6 @@
         }
       }
     },
-    "deepcopy": {
-      "kind": "function",
-      "params": {
-        "_nil": {
-          "default": "[]",
-          "kind": "POSITIONAL_OR_KEYWORD"
-        },
-        "memo": {
-          "default": "None",
-          "kind": "POSITIONAL_OR_KEYWORD"
-        },
-        "x": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        }
-      }
-    },
     "queueMaintainer": {
       "kind": "class",
       "methods": {
@@ -486,10 +469,6 @@
           }
         }
       }
-    },
-    "uuid4": {
-      "kind": "function",
-      "params": {}
     }
   },
   "ligmos.utils.classes": {
@@ -1104,15 +1083,6 @@
     }
   },
   "ligmos.utils.dateutils": {
-    "basename": {
-      "kind": "function",
-      "params": {
-        "p": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        }
-      }
-    },
     "dateDiff": {
       "kind": "function",
       "params": {
@@ -1153,16 +1123,71 @@
       }
     }
   },
-  "ligmos.utils.files": {
-    "basename": {
-      "kind": "function",
-      "params": {
-        "p": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
+  "ligmos.utils.ephemera": {
+    "observingSite": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "sitename": {
+              "default": "'ldt'",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "toPandasDataFrame": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
         }
       }
     },
+    "solarsystemAngles": {
+      "kind": "class",
+      "methods": {
+        "__init__": {
+          "params": {
+            "autocalc": {
+              "default": "True",
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "obssite": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            },
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "updateMoonInfo": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        },
+        "updateSunInfo": {
+          "params": {
+            "self": {
+              "default": null,
+              "kind": "POSITIONAL_OR_KEYWORD"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ligmos.utils.files": {
     "checkDir": {
       "kind": "function",
       "params": {
@@ -1215,24 +1240,6 @@
       "kind": "function",
       "params": {
         "fdict": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        }
-      }
-    },
-    "exists": {
-      "kind": "function",
-      "params": {
-        "path": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        }
-      }
-    },
-    "expanduser": {
-      "kind": "function",
-      "params": {
-        "path": {
           "default": null,
           "kind": "POSITIONAL_OR_KEYWORD"
         }
@@ -1292,45 +1299,6 @@
         }
       }
     },
-    "isdir": {
-      "kind": "function",
-      "params": {
-        "s": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        }
-      }
-    },
-    "join": {
-      "kind": "function",
-      "params": {
-        "a": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        },
-        "p": {
-          "default": null,
-          "kind": "VAR_POSITIONAL"
-        }
-      }
-    },
-    "makedirs": {
-      "kind": "function",
-      "params": {
-        "exist_ok": {
-          "default": "False",
-          "kind": "POSITIONAL_OR_KEYWORD"
-        },
-        "mode": {
-          "default": "511",
-          "kind": "POSITIONAL_OR_KEYWORD"
-        },
-        "name": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        }
-      }
-    },
     "recursiveSearcher": {
       "kind": "function",
       "params": {
@@ -1343,68 +1311,9 @@
           "kind": "POSITIONAL_OR_KEYWORD"
         }
       }
-    },
-    "rmtree": {
-      "kind": "function",
-      "params": {
-        "_onexc_kwargs": {
-          "default": "False",
-          "kind": "KEYWORD_ONLY"
-        },
-        "dir_fd": {
-          "default": "None",
-          "kind": "KEYWORD_ONLY"
-        },
-        "ignore_errors": {
-          "default": "False",
-          "kind": "POSITIONAL_OR_KEYWORD"
-        },
-        "onerror": {
-          "default": "None",
-          "kind": "POSITIONAL_OR_KEYWORD"
-        },
-        "onexc": {
-          "default": "None",
-          "kind": "KEYWORD_ONLY"
-        },
-        "path": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        }
-      }
-    },
-    "walk": {
-      "kind": "function",
-      "params": {
-        "followlinks": {
-          "default": "False",
-          "kind": "POSITIONAL_OR_KEYWORD"
-        },
-        "onerror": {
-          "default": "None",
-          "kind": "POSITIONAL_OR_KEYWORD"
-        },
-        "top": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        },
-        "topdown": {
-          "default": "True",
-          "kind": "POSITIONAL_OR_KEYWORD"
-        }
-      }
     }
   },
   "ligmos.utils.hashes": {
-    "basename": {
-      "kind": "function",
-      "params": {
-        "p": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        }
-      }
-    },
     "hashfunc": {
       "kind": "function",
       "params": {
@@ -2079,15 +1988,6 @@
     }
   },
   "ligmos.utils.xmlschemas": {
-    "basename": {
-      "kind": "function",
-      "params": {
-        "p": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        }
-      }
-    },
     "checkSample": {
       "kind": "function",
       "params": {
@@ -2134,15 +2034,6 @@
           "kind": "POSITIONAL_OR_KEYWORD"
         },
         "tname": {
-          "default": null,
-          "kind": "POSITIONAL_OR_KEYWORD"
-        }
-      }
-    },
-    "isdir": {
-      "kind": "function",
-      "params": {
-        "s": {
           "default": null,
           "kind": "POSITIONAL_OR_KEYWORD"
         }

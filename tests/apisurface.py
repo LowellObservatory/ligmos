@@ -68,6 +68,14 @@ def _module_entries(mod):
                     continue
                 entries[name] = _class_entry(obj)
             elif inspect.isfunction(obj):
+                # Only record functions *defined* in this module, for
+                # the same reason, plus one more: re-exported stdlib or
+                # third-party functions (e.g. ``from shutil import
+                # rmtree``) carry interpreter- or dependency-version-
+                # dependent signatures that are not package code and
+                # would break the snapshot across Python versions.
+                if obj.__module__ != mod.__name__:
+                    continue
                 entries[name] = _func_entry(obj)
         except Exception:
             continue
