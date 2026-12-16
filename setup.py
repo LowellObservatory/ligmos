@@ -104,11 +104,11 @@ setup(
         # Specify the Python versions you support here. In particular, ensure
         # that you indicate whether you support Python 2, Python 3 or both.
         'Programming Language :: Python :: 3',
-        'Programming Language :: Python :: 3.9',
         'Programming Language :: Python :: 3.10',
         'Programming Language :: Python :: 3.11',
         'Programming Language :: Python :: 3.12',
         'Programming Language :: Python :: 3.13',
+        'Programming Language :: Python :: 3.14',
 
         'Topic :: Scientific/Engineering',
     ],
@@ -120,7 +120,7 @@ setup(
     keywords='',  # Optional
 
     # Minimum Python version supported.
-    python_requires='>=3.9',
+    python_requires='>=3.10',
 
     # You can just specify package directories manually here if your project is
     # simple. Or you can use find_packages().
