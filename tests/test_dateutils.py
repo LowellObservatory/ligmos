@@ -19,7 +19,7 @@ def test_str_to_date(st, expected):
 
 
 def test_date_diff_returns_seconds_float():
-    now = dt.datetime.utcnow()
+    now = dt.datetime.now(dt.timezone.utc)
     d = dateutils.dateDiff("/some/path/" + now.strftime("%Y%m%d"))
     assert d is not None
     # Same calendar day: the diff is at most ~1 day and >= 0

@@ -8,18 +8,24 @@
 #
 #  @author: rhamilton
 
+"""InfluxDB data packet builders.
+
+Assembles the measurement/tag/field dictionaries used to write
+time-series points to InfluxDB.
+"""
 
 import sys
 import datetime as dt
 
 
-def makeInfluxPacket(meas='', ts=dt.datetime.utcnow(), tags=None,
+def makeInfluxPacket(meas='', ts=None, tags=None,
                      fields=None, debug=False):
     """Construct InfluxDB data packet.
 
     Args:
         meas: Measurement name. Defaults to ''
-        ts: Timestamp. Defaults to current UTC time
+        ts: Timestamp (stored as-is, e.g. int). Defaults to None,
+            which omits the timestamp from the packet entirely
         tags: Tags dictionary. Defaults to None
         fields: Fields dictionary. Defaults to None
         debug: Debug flag. Defaults to False

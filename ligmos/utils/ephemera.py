@@ -247,7 +247,9 @@ class solarsystemAngles():
         Example:
             import datetime
             site = observingSite('ldt')
-            site.eObserver.date = datetime.datetime.utcnow()
+            # ephem expects a naive (no tzinfo) UTC datetime
+            now = datetime.datetime.now(datetime.timezone.utc)
+            site.eObserver.date = now.replace(tzinfo=None)
             site.sunmoon.updateSunInfo()
         """
         self.sun.compute(self.site)
