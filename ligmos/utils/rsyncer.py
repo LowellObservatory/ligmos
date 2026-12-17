@@ -132,7 +132,16 @@ def parseRsyncErr(errbuf):
 
 
 def parseRsyncStats(outbuf):
-    """
+    """Parse rsync --stats output into a dict of transfer statistics.
+
+    Args:
+        outbuf: The rsync stats output as a byte string or str
+
+    Returns:
+        dict: Keys nfiles (itself a dict with nreg/ndir), ncreated,
+        ndeleted, nregxfered, totsize, totxfersize, literaldata,
+        matchdata, flistsize, flisttime, flistxftertime, totsent, and
+        totrecv, for every statistic present in the output.
     """
     statusDict = {}
 

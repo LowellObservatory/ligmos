@@ -146,7 +146,19 @@ def assignConf(conf, obj, backfill=False, debug=False):
 
 
 def valChecks(kval):
-    """
+    """Convert a config string (possibly comma-separated) to Python types.
+
+    Each comma-separated element is trimmed, and 'none', 'false', and
+    'true' (case-insensitive) become None, False, and True;
+    everything else is kept as the string. A single element is
+    returned unwrapped; multiple elements are returned as a list.
+
+    Args:
+        kval: Configuration value string (always a string by the time
+            it reaches this function)
+
+    Returns:
+        The single converted value, or a list of them.
     """
     # It'll always be a string by this point, so it should always
     #   have a .split() method.  If not, someone else has mucked about

@@ -39,6 +39,7 @@ class TimeoutException(Exception):
         **kwargs: Arbitrary keyword arguments.
     """
     def __init__(self, *args, **kwargs):
+        """Initialize with arbitrary arguments passed verbatim to Exception."""
         Exception.__init__(self, *args, **kwargs)
 
 

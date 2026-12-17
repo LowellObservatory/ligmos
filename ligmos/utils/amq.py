@@ -49,6 +49,15 @@ from . import amqListeners as amql
 
 
 class amqHelper():
+    """STOMP/ActiveMQ broker connection helper.
+
+    Wraps the stomp.py connection lifecycle for the LIG stack:
+    connect/disconnect, and subscribing to a list of topics with a
+    listener (defaults to ParrotSubscriber, which prints messages).
+    The STOMP protocol version is selected via the protocol argument
+    ('stomp10', 'stomp11', or anything else for the latest).
+    """
+
     def __init__(self, default_host, topics=None, user=None, passw=None,
                  port=61613, baseid='ligmos', connect=True, listener=None,
                  protocol=None):
@@ -92,7 +101,20 @@ class amqHelper():
             self.conn = None
 
     def connect(self, listener=None, subscribe=True):
-        """
+        """Establish the STOMP connection to self.host:port.
+
+        Picks the stomp.py Connection class from self.protocol,
+        registers the listener (as 'LIGmosSpy'; a warning is printed
+        if none is given), and connects. If subscribe is True and
+        self.topics is set, the topics are subscribed immediately.
+        On any connection failure self.conn is left as None and the
+        error is printed.
+
+        Args:
+            listener: A stomp ConnectionListener to receive messages.
+                Defaults to None
+            subscribe: Subscribe to self.topics after connecting.
+                Defaults to True
         """
         # TODO:
         #   Put a timer on connection

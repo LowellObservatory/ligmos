@@ -56,6 +56,17 @@ class processDescription():
     .. image:: https://media.giphy.com/media/12NUbkX6p4xOO4/giphy.gif
     """
     def __init__(self, **kwargs):
+        """Populate the action attributes from keyword arguments.
+
+        Defaults are set for every attribute (func=None, name='',
+        maxtime=60, timedelay=0., needSSH=False, args=[], kwargs={}),
+        then each keyword argument overrides the matching attribute,
+        so an InstLoop can be fully described from a configuration
+        section.
+
+        Args:
+            **kwargs: Attribute name to value mappings.
+        """
         self.func = None
         self.name = ''
         self.maxtime = 60
@@ -208,7 +219,24 @@ def printPreamble(p, idict):
 
 
 def instAction(each, outertime=None):
-    """
+    """Run a single InstLoop action under its maxtime timeout.
+
+    Calls each.func with each.args/each.kwargs inside a
+    multialarm.Timeout armed with each.maxtime seconds. Elapsed-time
+    diagnostics are printed, including time since the outer loop
+    start when outertime is given.
+
+    Args:
+        each: An InstLoop describing one action (func, args, kwargs,
+            maxtime, name)
+        outertime: Optional naive datetime of the outer loop start,
+            used for the extra elapsed-time print. Defaults to None
+
+    Returns:
+        tuple: (ans, estop) -- the action's return value (None if it
+        timed out), and a flag that is True when the TimeoutError
+        came from the outer 'InstLoop' context, meaning the caller
+        should stop looping.
     """
     ans = None
     estop = False

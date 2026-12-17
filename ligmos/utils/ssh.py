@@ -24,8 +24,14 @@ from . import multialarm
 
 
 class SSHWrapper():
+    """Paramiko SSH/SFTP wrapper for remote instrument access.
+
+    Loads system host keys with AutoAddPolicy for unknown hosts,
+    connects with retries under a multialarm.Timeout, and provides
+    sendCommand for remote shell commands and getFile/putFile for
+    SFTP transfers (each transfer bounded by its own timeout).
     """
-    """
+
     def __init__(self, host='', username='',
                  port=22, password='', retries=5, timeout=30.,
                  connectOnInit=True):
@@ -168,7 +174,18 @@ class SSHWrapper():
                 print("Could not close SFTP connection")
 
     def getFile(self, lfile, rfile, timeout=120.):
-        """
+        """Copy a file from the remote host to local (SFTP get).
+
+        Args:
+            lfile: Local destination path (filename must be included)
+            rfile: Remote source path
+            timeout: Seconds before the transfer is declared hung.
+                Defaults to 120.0
+
+        Returns:
+            bool or None: True on success; False if the transfer
+            timed out (the SFTP session is dropped); None if there is
+            no active SFTP session.
         """
         try:
             with multialarm.Timeout(id_="SFTPXfer", seconds=timeout):

@@ -1,3 +1,10 @@
+"""Instrument and data-link helper utilities.
+
+Covers AMQ/STOMP messaging, configuration parsing, XML schema
+validation, InfluxDB database access, serial and SSH communication,
+timeouts/alarms, and file, hash, date, and rsync helpers.
+"""
+
 from . import alarms
 from . import amq
 from . import amqListeners

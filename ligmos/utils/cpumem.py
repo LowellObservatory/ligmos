@@ -76,7 +76,21 @@ def find_procs_by_name(name, ignore=None):
 
 
 def checkProcess(name='lois'):
-    """
+    """Look up running processes by name, with host diagnostics.
+
+    Args:
+        name: Process name to search for (psutil name or basename of
+            the executable). The string 'none' (case-insensitive)
+            means no search -- only the host info is returned.
+            Defaults to 'lois'
+
+    Returns:
+        dict: Host info (boottime, hostname) plus a 'PIDS' entry:
+        a dict keyed by PID with cmdline, createtime, age (seconds),
+        exe, name, num_fds, num_threads, ppid, status, terminal, and
+        username for each matching process; {'ProcessNotFound': True}
+        if a name was searched but nothing matched; None if no name
+        was searched.
     """
     fpdict = {}
     piddict = {}

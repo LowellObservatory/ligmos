@@ -123,8 +123,17 @@ class ParrotSubscriber(ConnectionListener):
 
 
 class LIGBaseConsumer(ConnectionListener):
+    """Base AMQ message consumer for the LIG stack.
+
+    Routes incoming messages to the right parser based on the topic:
+    topics mapped in the special parser dicts get topic-specific
+    handling, and everything else is handled by the generic parsers
+    (XML schema, float, string, bool, or JSON). Parsed XML packets
+    are optionally committed to a database via the dbconn handle.
+    Subclasses (e.g. ParrotSubscriber, queueMaintainer) specialize
+    the routing.
     """
-    """
+
     def __init__(self, dbconn=None,
                  tXML=None, tFloat=None, tStr=None, tBool=None,
                  tSpecial=None, tkXMLSpecial=None, tJSON=None):
@@ -289,9 +298,22 @@ class LIGBaseConsumer(ConnectionListener):
 
 
 class queueMaintainer(LIGBaseConsumer):
+    """LIGBaseConsumer variant that maintains a command queue.
+
+    The first two positional arguments are the command topic and the
+    reply topic. Command packets (flat-parsed XML, with a cmd_id tag)
+    are queued with a time-on-queue stamp so workers can pull them,
+    do the work, and send the results back on the reply topic.
     """
-    """
+
     def __init__(self, *args, **kwargs):
+        """Store the command/reply topics and register the queue handler.
+
+        Args:
+            *args: First is the command topic, second is the reply
+                topic (order matters!)
+            **kwargs: Passed through to LIGBaseConsumer.__init__
+        """
         # Pull out the command and reply topics from the arguments;
         #    cmd is first, reply is second!
         self.cmdTopic = args[0]

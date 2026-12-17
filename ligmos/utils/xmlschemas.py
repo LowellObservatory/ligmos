@@ -80,7 +80,20 @@ def findNamedSchema(schemaList, schemaDict, tname):
 
 
 def checkSchema(topicname, packageName="ligmos", basepath=None):
-    """
+    """Load and validate the XSD schema for a topic.
+
+    Args:
+        topicname: Topic name (the schema file must be
+            <topicname>.xsd)
+        packageName: Package holding the schemas. Defaults to
+            'ligmos'
+        basepath: Explicit path to the schema directory; None means
+            the package's schemas/ directory. Defaults to None
+
+    Returns:
+        xmlschema.XMLSchema or None: The validated schema; None if
+        the schema is missing or fails to load (the problem is
+        printed).
     """
     # Put together the expected schema name
     if basepath is None:
@@ -106,7 +119,20 @@ def checkSchema(topicname, packageName="ligmos", basepath=None):
 
 
 def checkSample(topicname, packageName="ligmos", basepath=None):
-    """
+    """Read the sample XML for a topic (for testing/validation).
+
+    Args:
+        topicname: Topic name (the sample file must be
+            <topicname>.xml)
+        packageName: Package holding the samples. Defaults to
+            'ligmos'
+        basepath: Explicit path to the samples directory; None means
+            the package's schemas/xmlsamples/ directory. Defaults to
+            None
+
+    Returns:
+        str: The sample XML content; an empty string if the sample is
+        missing or unreadable (the problem is printed).
     """
     # Put together the expected schema name
     if basepath is None:

@@ -63,7 +63,14 @@ def read_all(port, chunk_size=1024):
 
 
 def serWriter(ser, msg):
-    """
+    """Write a message to an open serial port.
+
+    Args:
+        ser: An open serial.Serial instance
+        msg: Message string to write
+
+    Prints whether the full write succeeded, or the caught exception
+    on failure.
     """
     try:
         nwritten = ser.write(msg)

@@ -255,6 +255,20 @@ class influxobj():
 
     def singleCommit(self, packet, table=None, timeprec='s',
                      debug=False, close=True):
+        """Write one InfluxDB packet, reopening the connection if needed.
+
+        If the connection is closed (or was never opened) it is
+        opened first, the packet is written via writeToDB, and the
+        connection is closed again if close is True.
+
+        Args:
+            packet: InfluxDB packet dict (from packetizer)
+            table: Database table to write to. Defaults to None
+            timeprec: InfluxDB time precision ('s', 'ms', 'ns', ...).
+                Defaults to 's'
+            debug: Print debug information. Defaults to False
+            close: Close the connection after writing. Defaults to True
+        """
         if self.client is not None:
             self.closeDB()
         self.openDB()
