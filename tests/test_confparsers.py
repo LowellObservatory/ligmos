@@ -38,6 +38,21 @@ def test_parse_config_returns_enabled_noncommon_section(tmp_path):
     assert obj.srcdir is None
 
 
+def test_raw_parser_missing_file_returns_none(tmp_path):
+    # Regression: the ConfigParser used to be constructed before the
+    # open(), so a missing file returned an *empty* parser instead of
+    # None and the `if config is None` handling in parseConfig was
+    # dead code.
+    assert confparsers.rawParser(str(tmp_path / "nope.conf")) is None
+
+
+def test_parse_config_missing_file_returns_none_pair(tmp_path):
+    finconfig, comcfg = confparsers.parseConfig(
+        str(tmp_path / "nope.conf"), classes.dataTarget, debug=False)
+    assert finconfig is None
+    assert comcfg is None
+
+
 def test_parse_config_extracts_common_broker(tmp_path):
     finconfig, comcfg = confparsers.parseConfig(
         _write_conf(tmp_path), classes.dataTarget, searchCommon=True,
@@ -62,20 +77,6 @@ def test_parse_config_disabled_sections_excluded(tmp_path):
     assert "database-testdb" not in comcfg
     # common section is popped out of finconfig
     assert "broker-testbroker" not in finconfig
-
-
-def test_parse_config_missing_file_returns_empty_config(tmp_path):
-    # KNOWN MASTER BUG (documented, not fixed here): rawParser assigns
-    # ``config = conf.ConfigParser()`` *before* read_file raises, so a
-    # missing file returns an (empty) ConfigParser instead of the None
-    # the docstrings promise.  parseConfig therefore returns ({}, {}),
-    # not (None, None).  This test pins the *actual* behavior; a fix
-    # belongs in a separate behavior-change PR.
-    finconfig, comcfg = confparsers.parseConfig(
-        str(tmp_path / "does_not_exist.conf"), classes.dataTarget,
-        debug=False)
-    assert finconfig == {}
-    assert comcfg == {}
 
 
 def test_parse_config_no_enable_check_returns_all_sections(tmp_path):
