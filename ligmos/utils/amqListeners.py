@@ -130,18 +130,31 @@ class LIGBaseConsumer(ConnectionListener):
     handling, and everything else is handled by the generic parsers
     (XML schema, float, string, bool, or JSON). Parsed XML packets
     are optionally committed to a database via the dbconn handle.
-    Subclasses (e.g. ParrotSubscriber, queueMaintainer) specialize
-    the routing.
+    The queueMaintainer subclass specializes the routing by adding
+    command-queue handling.
     """
 
     def __init__(self, dbconn=None,
                  tXML=None, tFloat=None, tStr=None, tBool=None,
                  tSpecial=None, tkXMLSpecial=None, tJSON=None):
-        """
-        Parameters:
-            tXML: messages that can be fully parsed by an XML schema and stored
-            kXML: messages that can be parsed with an XML schema, but then
-                require further work (usually due to the use of tags)
+        """Register the topic-to-parser maps for message routing.
+
+        Args:
+            dbconn: Database connection handle used by parsers that
+                commit. Defaults to None
+            tXML: List of topics fully parsed by an XML schema and
+                stored. Defaults to None
+            tFloat: List of topics parsed as floats. Defaults to None
+            tStr: List of topics parsed as strings. Defaults to None
+            tBool: List of topics parsed as bools. Defaults to None
+            tSpecial: Dict mapping topic name to a custom parser
+                method. Defaults to None
+            tkXMLSpecial: Dict mapping topic name to a custom parser
+                for messages that can be parsed with an XML schema
+                but then require further work (usually due to the use
+                of tags). Defaults to None
+            tJSON: Dict mapping topic name to its tags, for JSON
+                messages. Defaults to None
         """
         # This should be a *dict* mapping the topic name to a bound method
         #   that is the special/specific parser for that topic.  That lets us
@@ -368,12 +381,13 @@ class queueMaintainer(LIGBaseConsumer):
             self.brokerQueue.update({cmduuid: parsedDict})
 
     def queueEmpty(self):
-        """
-        Pop all the current entries off of the command queue and return them
-        as a dict for actual action elsewhere.
+        """Pop all current entries off the command queue for action elsewhere.
 
-        Also return the time that the entries have sat on the queue for
-        later diagnostics if/when needed!
+        Returns:
+            list: One dict per queued command packet, in queue order;
+            each 'timeonqueue' entry is replaced with the seconds the
+            entry sat on the queue (rounded to 5 decimals). An empty
+            list is returned when the queue was empty.
         """
         # We NEED deepcopy() here to prevent the loop from being
         #   confused by a mutation/addition from the listener

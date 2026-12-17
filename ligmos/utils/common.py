@@ -40,20 +40,21 @@ class processDescription():
     Attributes:
         func (:obj:`function`)
             Reference to the function that will be called with ``args``
-            and ``kwargs`` specified in this class.
+            and ``kwargs`` specified in this class. Defaults to None.
+        name (:obj:`str`)
+            Identifier for the action. Defaults to ''.
+        maxtime (:obj:`int`)
+            Timeout (seconds) armed around ``func`` by instAction.
+            Defaults to 60.
         timedelay (:obj:`int`)
-            Time to sleep before calling ``func``.
-        priority (:obj:`int`)
-            Relative priority to assign to ``func`` if using :mod:`sched`.
+            Time to sleep after ``func`` runs. Defaults to 0.
+        needSSH (:obj:`bool`)
+            Whether an SSH connection must be prepended to ``args``
+            first. Defaults to False.
         args (:obj:`list`)
             Positional arguments to send along to ``func``.
         kwargs (:obj:`dict`)
             Keyword arguments to send along to ``func``.
-
-
-        THIS NEEDS TO BE UPDATED!!!!!!
-
-    .. image:: https://media.giphy.com/media/12NUbkX6p4xOO4/giphy.gif
     """
     def __init__(self, **kwargs):
         """Populate the action attributes from keyword arguments.
@@ -99,8 +100,9 @@ class HowtoStopNicely():
         only sets the flag; it does not force termination.
     
     Attributes:
-        pidfile: Path to the PID sentinel file. Must be set after
-            initialization. Defaults to None.
+        pidfile: Optional path to a PID sentinel file (the class
+            neither reads nor deletes it; set it if your supervisor
+            needs it). Defaults to None.
         halt: Boolean flag indicating whether termination has been
             requested. Check this in your main loop. Defaults to False.
     
@@ -179,7 +181,7 @@ def nicerExit(err=None):
     console rather then hidden away in a log.
 
     If ``err`` is specified then print that to the log, **then** reset
-    :obj:`sys.stdout` and :mod:`obj.stderr`.
+    :obj:`sys.stdout` and :obj:`sys.stderr`.
 
     Args:
         err: Could be either Exception or str data type, depending on how

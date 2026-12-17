@@ -24,13 +24,17 @@ def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
     Args:
         src: Source path
         dest: Destination path
-        cmd: Rsync command. Defaults to 'rsync'
-        args: Additional arguments. Defaults to None
+        cmd: Rsync command. Defaults to None, which uses 'rsync'
+        args: rsync arguments. Defaults to None, which uses
+            ['-armz', '--stats', '--partial']
         timeout: Timeout in seconds. Defaults to 600.
-        debug: Debug flag. Defaults to True
+        debug: Print rsync output and error details. Defaults to True
 
     Returns:
-        Tuple of (return_code, output_string)
+        tuple: (0, stats_dict) on success, where stats_dict comes from
+        parseRsyncStats; (-99, errstr) on timeout; (-999, errstr) on a
+        non-zero rsync return code; (-9999, errstr) if the rsync
+        command itself is not found.
     """
     if cmd is None:
         cmd = 'rsync'
@@ -104,9 +108,9 @@ def parseRsyncErr(errbuf):
         errbuf: rsync stderr output as bytes or string
     
     Returns:
-        str or None: Extracted error message, or None if no error found.
-            If rsync error format detected, returns the message.
-            Otherwise returns the first line of output.
+        str or None: The first line of the stderr output when it
+        starts with 'rsync: '; None otherwise (including when the
+        input is neither bytes nor str).
     
     Example:
         err = parseRsyncErr(b"rsync: failed to open 'file.txt'")

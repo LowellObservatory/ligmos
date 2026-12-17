@@ -147,8 +147,19 @@ def checkDir(loc, debug=False):
 
 
 def checkOutDir(outdir, getList=True):
-    """
-    TODO: Merge/replace this with checkDir ?
+    """Ensure the output directory exists, then list its contents.
+
+    Creates outdir (including any missing parents) if it does not
+    already exist. Creation failures (permissions, races) are printed
+    but not raised.
+
+    Args:
+        outdir: Directory to ensure exists (and list)
+        getList: Also return the directory contents. Defaults to True
+
+    Returns:
+        list or None: A sorted list of the basenames of everything in
+        outdir when getList is True; None when getList is False.
     """
     # Check if the directory exists, and if not, create it!
     try:
@@ -173,9 +184,18 @@ def checkOutDir(outdir, getList=True):
 
 
 def checkFreeSpace(loc, debug=False):
-    """
-    Given a filesystem location (/home/), return the amount of free space
-    on the partition that contains that location
+    """Report filesystem space for the partition containing loc.
+
+    Args:
+        loc: Filesystem location (may be a relative path; ~ is
+            expanded)
+        debug: Print debug information. Defaults to False
+
+    Returns:
+        dict or None: Keys 'path' (the given loc), 'total' (GiB),
+        'free' (GiB, available to non-root), and 'percentfree'
+        (fraction, 2 decimals); None if loc does not exist or the
+        statvfs call fails.
     """
     # First expand any relative paths (expanduser takes ~/ to a real place)
     fqloc = expanduser(loc)

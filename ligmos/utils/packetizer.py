@@ -23,15 +23,22 @@ def makeInfluxPacket(meas='', ts=None, tags=None,
     """Construct InfluxDB data packet.
 
     Args:
-        meas: Measurement name. Defaults to ''
-        ts: Timestamp (stored as-is, e.g. int). Defaults to None,
+        meas: List of measurement names; the last one wins (passing a
+            plain string would iterate its characters). Defaults to ''
+        ts: Timestamp stored as-is when an int. datetime instances are
+            currently ignored (the ns conversion is commented out), and
+            a float timestamp terminates the process. Defaults to None,
             which omits the timestamp from the packet entirely
         tags: Tags dictionary. Defaults to None
         fields: Fields dictionary. Defaults to None
-        debug: Debug flag. Defaults to False
+        debug: Print the packet. Defaults to False
 
     Returns:
-        Constructed packet dictionary
+        list: A list containing the single constructed packet dict.
+
+    Note:
+        Non-dict tags or fields, and float timestamps, print an error
+        and terminate the process (sys.exit(-1)).
     """
     packet = {}
     if tags is None:

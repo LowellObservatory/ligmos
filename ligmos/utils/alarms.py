@@ -115,11 +115,11 @@ def raiseTimeout(signum, frame):
 
 
 class alarming:
-    """A class to contain an alarm instance.
+    """Stateless alarm convenience wrapper.
 
-    This class creates and maintans an alarm instance
-    object which can be both passed around and
-    used to change the timeout exception handler function.
+    Holds no state of its own: the three methods simply delegate to
+    the module-level setAlarm, clearAlarm, and raiseTimeout functions,
+    so an instance can be passed around as a handle to the alarm API.
 
     .. warning::
         It references and calls functions defined already, so it's really

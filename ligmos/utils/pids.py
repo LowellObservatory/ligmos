@@ -21,12 +21,22 @@ import psutil
 
 
 def check_if_running(pname='wadsworth', debug=False):
-    """
-    Check in the common temporary places for a wadsworth.pid file, and
-    if it finds one, return the found PID (if it still exists)
-    to help tell whether the script is really running or not already.
+    """Check whether a named process appears to already be running.
 
-    Assumes that the PID filename is of the form procname + '.pid'
+    Looks for a ``<pname>.pid`` file in the common pidfile locations
+    (/tmp, the platform tempdir, ~, /var/run) and checks whether the
+    recorded process still exists. Stale pidfiles are reported (and
+    removal is attempted).
+
+    Args:
+        pname: Process name to look for. Defaults to 'wadsworth'
+        debug: Print debug information. Defaults to False
+
+    Returns:
+        int: The actual PID if the running process's cmdline contains
+        pname; the sentinel 1 if a pidfile's process is alive but its
+        cmdline does not contain pname; -1 if no pidfile was found or
+        none of the recorded processes are running.
     """
     # Most common PID file locations. Uses the tempfile module to attempt to
     #   get a cross-platform thing at least in place for the future

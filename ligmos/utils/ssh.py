@@ -72,8 +72,10 @@ class SSHWrapper():
     def connect(self, maxtime=60):
         """Establish SSH connection with retry logic.
         
-        Attempts to connect to the remote host with exponential backoff.
-        Uses multialarm.Timeout to prevent hanging connections.
+        Attempts to connect to the remote host, retrying up to
+        self.retries times with a fixed 3-second delay between
+        attempts. Uses multialarm.Timeout to prevent the whole
+        connect/retry process from hanging past maxtime.
         
         Args:
             maxtime: Maximum time to spend attempting connection
@@ -233,8 +235,10 @@ class SSHWrapper():
         Returns:
             tuple: (exit_status, stdout_data, stderr_data) where:
                 - exit_status: Command exit code (None if no connection)
-                - stdout_data: Standard output as string
-                - stderr_data: Standard error as string (always None)
+                - stdout_data: Standard output as string (None if no
+                    connection)
+                - stderr_data: An empty list on a live connection
+                    (stderr is never read); None if no connection
         """
         ses, stdout_data, stderr_data = None, None, None
         if self.ssh:

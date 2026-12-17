@@ -53,7 +53,7 @@ class observingSite():
     events for the site.
     
     Predefined sites:
-        - 'ldt' or 'dlt': Lowell Discovery Telescope (34.7443N, 111.4223W)
+        - 'ldt' or 'dct': Lowell Discovery Telescope (34.7443N, 111.4223W)
         - 'mesa': Anderson Mesa (35.0969N, 111.5358W)
         - 'marshill': Mars Hill, Flagstaff (35.2030N, 111.6649W)
     
@@ -73,7 +73,7 @@ class observingSite():
         
         Args:
             sitename: Site identifier string. Valid options are:
-                - 'ldt' or 'dlt': Lowell Discovery Telescope
+                - 'ldt' or 'dct': Lowell Discovery Telescope
                 - 'mesa': Anderson Mesa
                 - 'marshill': Mars Hill, Flagstaff
                 Defaults to 'ldt'
@@ -232,9 +232,9 @@ class solarsystemAngles():
     def updateSunInfo(self):
         """Update sun position and event times for the observing site.
         
-        Recomputes the sun's current altitude, azimuth, rise time,
-        set time, and next rise/set events based on the observer's
-        current date/time and location.
+        Recomputes the sun's current altitude and the most recent and
+        next rise/set times based on the observer's current date/time
+        and location.
         
         Updates:
             - sun_alt: Sun altitude in degrees
@@ -263,8 +263,8 @@ class solarsystemAngles():
     def updateMoonInfo(self):
         """Update moon position and phase for the observing site.
         
-        Recomputes the moon's current altitude, azimuth, and phase
-        based on the observer's current date/time and location.
+        Recomputes the moon's current altitude and phase based on the
+        observer's current date/time and location.
         
         Updates:
             - moon_alt: Moon altitude in degrees

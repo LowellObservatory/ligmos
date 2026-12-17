@@ -48,7 +48,10 @@ def hashfunc(fname, bsize=2**25, htype='xx64', debug=False):
             - 'sha512': SHA-512
             - 'sha3_256': SHA-3 256-bit
             - 'sha3_512': SHA-3 512-bit
-            Defaults to 'xx64'
+            Defaults to 'xx64'. Note: if the xxhash package is not
+            installed, 'xx64' silently falls back to SHA-1, and any
+            unrecognized htype also falls back to SHA-1 (both are
+            noted when debug is True).
         debug: Print debug information about hash algorithm selection.
             Defaults to False
     

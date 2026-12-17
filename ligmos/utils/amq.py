@@ -271,7 +271,9 @@ def setupAMQBroker(cblk, topics, baseid='ligmos', listener=None):
         listener: Custom listener instance. Defaults to None
     
     Returns:
-        amqHelper: Configured connection helper instance
+        tuple: (amqHelper, listener) -- the configured connection
+        helper and the listener instance actually registered (the
+        default ParrotSubscriber when listener is None)
     """
     # ActiveMQ connection checker
     conn = None
@@ -375,7 +377,9 @@ def checkConnections(amqbrokers, quiet=True, subscribe=True):
     Args:
         amqbrokers: Dictionary mapping broker names to lists of
             [amqHelper instance, listener instance]
-        quiet: Suppress status messages if True. Defaults to True
+        quiet: Suppress the 'Connection still valid' status message
+            if True (reconnection messages are always printed).
+            Defaults to True
         subscribe: Whether to resubscribe to topics on reconnection.
             Defaults to True
     
@@ -420,15 +424,13 @@ def gatherTopics(iobj, queuerole=None):
     Args:
         iobj: Configuration object (brokerCommandingTarget,
             instrumentDeviceTarget, sneakyTarget, or snoopTarget)
-        queuerole: For brokerCommandingTarget, specifies 'client' or
-            'server' to determine which topic to use. Defaults to None
+        queuerole: For brokerCommandingTarget, specifies 'client'
+            (replytopic) or 'server' (cmdtopic). Defaults to None; if
+            omitted for a brokerCommandingTarget, an error is printed
+            and no topics are contributed for that object
     
     Returns:
-        list: List of topic strings to subscribe to
-    
-    Raises:
-        ValueError: If queuerole is required but not provided for
-            brokerCommandingTarget objects
+        list: De-duplicated list of topic strings to subscribe to
     """
     topics = []
     if isinstance(iobj, classes.brokerCommandingTarget):

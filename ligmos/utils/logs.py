@@ -10,8 +10,9 @@
 
 """Logging utilities.
 
-Provides the MyLogger class for rotating file logging and a
-setup_logging convenience function for quick log configuration.
+Provides the MyLogger class (redirects stdout/stderr into a logger)
+and setup_logging, which configures a midnight-rotating log file and
+wires up the stdout/stderr redirection.
 """
 
 import sys
@@ -21,7 +22,7 @@ import logging.handlers
 
 class MyLogger:
     """
-    The logger is a class so we can use it to capture stdout + sterr in the log
+    The logger is a class so we can use it to capture stdout + stderr in the log
     """
     def __init__(self, logger, level):
         """Initialize the logger wrapper.
@@ -81,14 +82,12 @@ def setup_logging(logName='/tmp/wadsworth.log', nLogs=30, level='info'):
             Defaults to '/tmp/wadsworth.log'
         nLogs: Number of backup log files to retain. Defaults to 30
         level: Log level threshold. Options are 'debug', 'info', or
-            'fatal'. Defaults to 'info'
-
-    Returns:
-        logging.Logger: Configured logger instance
+            'fatal' (any other value also maps to FATAL).
+            Defaults to 'info'
 
     Example::
 
-        logger = setup_logging(
+        setup_logging(
             logName='/var/log/myapp.log',
             nLogs=7,
             level='debug'
