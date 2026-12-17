@@ -23,12 +23,13 @@ from ..workers import confUtils as confutils
 def rawParser(confname):
     """
     A simple minded parsing of the given confname file.
-    Returns a configparser object.
+    Returns a configparser object, or None if the file is missing
+    (or unreadable).
     """
     config = None
     try:
-        config = conf.ConfigParser()
         with open(confname, 'r', encoding='utf-8') as f:
+            config = conf.ConfigParser()
             config.read_file(f)
     except IOError as err:
         print("ERROR: Configuration file %s not found!" % (confname))

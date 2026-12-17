@@ -96,7 +96,7 @@ def serComm(host, port, cmds, timeout=1., debug=False):
                 msg = encoder(cmds[each])
                 serWriter(ser, msg)
                 # Get the time right after we sent the message
-                t = dt.datetime.utcnow()
+                t = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
                 # print(t.strptime("%Y-%m-%dT%H:%M:%S.%f UTC"))
 
                 # Get the answer; it'll take timeout seconds to return
@@ -148,7 +148,7 @@ def serLocalComm(devpath, cmds, sParams, timeout=1., debug=True):
                 msg = encoder(cmds[each])
                 serWriter(ser, msg)
                 # Get the time right after we sent the message
-                t = dt.datetime.utcnow()
+                t = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
                 # print(t.strptime("%Y-%m-%dT%H:%M:%S.%f UTC"))
 
                 # Get the answer; it'll take timeout seconds to return

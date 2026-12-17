@@ -1639,7 +1639,7 @@
           "kind": "POSITIONAL_OR_KEYWORD"
         },
         "ts": {
-          "default": "datetime.datetime",
+          "default": "None",
           "kind": "POSITIONAL_OR_KEYWORD"
         }
       }

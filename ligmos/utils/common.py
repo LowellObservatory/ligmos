@@ -214,7 +214,7 @@ def instAction(each, outertime=None):
     estop = False
     # Set before the try so the finally's timing print can't hit an
     #   undefined variable if the timeout context manager fails
-    astart = dt.datetime.utcnow()
+    astart = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
     try:
         with malarms.Timeout(id_=each.name, seconds=each.maxtime):
             ans = each.func(*each.args,
@@ -232,11 +232,11 @@ def instAction(each, outertime=None):
             estop = True
         # print(ans)
     finally:
-        rnow = dt.datetime.utcnow()
+        rnow = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
         print("Done with action, %f since start" %
               ((rnow - astart).total_seconds()))
         if outertime is not None:
-            rnow = dt.datetime.utcnow()
+            rnow = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
             print("%f since outer loop start" %
                   ((rnow - outertime).total_seconds()))
 
@@ -277,7 +277,7 @@ def instLooper(idict, runner, args, actions, updateArguments, baseYcmd,
         try:
             # Arm an alarm that will stop this inner section
             #   in case one instrument starts to hog the show
-            startt = dt.datetime.utcnow()
+            startt = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 
             with malarms.Timeout(id_='InstLoop',
                                  seconds=alarmtime):

@@ -8,6 +8,11 @@
 #
 #  @author: rhamilton
 
+"""Ping utilities.
+
+Host liveness checks over TCP with median response-time
+calculation for alarm thresholds.
+"""
 
 import time
 import numpy as np

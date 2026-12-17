@@ -46,8 +46,11 @@ def dateDiff(fstr, debug=False):
     dstr = basename(fstr)
     dtobj = strToDate(dstr)
     if isinstance(dtobj, dt.datetime):
-        dtts = dt.datetime.timestamp(dtobj)
-        now = dt.datetime.timestamp(dt.datetime.utcnow())
+        # strToDate returns a naive UTC wall time (filenames are UTC);
+        # attach the timezone explicitly instead of letting .timestamp()
+        # assume the host's local timezone
+        dtts = dtobj.replace(tzinfo=dt.timezone.utc).timestamp()
+        now = dt.datetime.now(dt.timezone.utc).timestamp()
         diff = now - dtts
 
         if debug is True:

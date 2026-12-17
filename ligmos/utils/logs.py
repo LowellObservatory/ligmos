@@ -8,6 +8,11 @@
 #
 #  @author: rhamilton
 
+"""Logging utilities.
+
+Provides the MyLogger class for rotating file logging and a
+setup_logging convenience function for quick log configuration.
+"""
 
 import sys
 import logging

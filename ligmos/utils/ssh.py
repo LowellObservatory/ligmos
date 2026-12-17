@@ -8,6 +8,11 @@
 #
 #  @author: rhamilton
 
+"""SSH connection wrapper.
+
+Wraps paramiko for remote instrument access: host key handling,
+authentication, command execution, and timed-out retries.
+"""
 
 import time
 import socket

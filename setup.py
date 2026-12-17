@@ -96,8 +96,8 @@ setup(
         'Intended Audience :: Developers',
         'Intended Audience :: Science/Research',
 
-        # Pick your license as you wish
-        'License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)',
+        # License classifiers are deprecated in modern setuptools; the
+        # MPL-2.0 LICENSE.txt is detected automatically for sdist/wheel.
 
         'Operating System :: POSIX :: Linux',
 

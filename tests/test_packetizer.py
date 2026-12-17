@@ -21,6 +21,15 @@ def test_none_tags_and_fields_default_to_empty_dicts():
     assert pkt[0]["fields"] == {}
 
 
+def test_default_timestamp_omitted_from_packet():
+    # Regression: the old default was dt.datetime.utcnow() -- a single
+    # datetime frozen at import time that the function then silently
+    # dropped anyway (the datetime branch is a no-op). The default is
+    # now None, which explicitly omits the timestamp.
+    pkt = packetizer.makeInfluxPacket(meas=["m"], fields={"v": 1})
+    assert "time" not in pkt[0]
+
+
 def test_int_timestamp_is_stored():
     pkt = packetizer.makeInfluxPacket(
         meas=["m"], ts=1234, tags=None, fields={"v": 1})
