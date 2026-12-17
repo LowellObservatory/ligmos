@@ -259,7 +259,7 @@ class SSHWrapper():
             stdin.close()
 
             # Just use the channel object in a simple way.
-            #   Went through many itterations with buffered reads,
+            #   Went through many iterations with buffered reads,
             #   all of which failed eventually in some obscure way.
             #   This is way easier for now and this should be visited
             #   if things start to drop out in the future.

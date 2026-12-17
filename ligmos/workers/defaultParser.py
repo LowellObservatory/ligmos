@@ -39,8 +39,9 @@ def parseArguments(conf=None, passes=None, log=None, descr=None):
 
     Returns:
         argparse.ArgumentParser: Configured with --config/-c,
-        --passes/-p, --log/-l, --nlogs/-n (default 30), and --debug
-        (store_true).
+        --passes/-p, --log/-l, --nlogs/-n (default 30; with nargs=1
+        a command-line value arrives as a single-element list), and
+        --debug (store_true).
     """
     fclass = argp.ArgumentDefaultsHelpFormatter
 

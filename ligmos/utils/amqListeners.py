@@ -187,7 +187,7 @@ class LIGBaseConsumer(ConnectionListener):
             self.specialXMLMap = tkXMLSpecial
             self.specialXMLTopics = list(tkXMLSpecial.keys())
 
-        # These topics are handeled entirely by generic parsers
+        # These topics are handled entirely by generic parsers
         self.tXML = tXML
         self.tFloat = tFloat
         self.tStr = tStr
@@ -295,7 +295,7 @@ class LIGBaseConsumer(ConnectionListener):
                 elif (self.tFloat is not None) or\
                      (self.tBool is not None) or (self.tStr is not None):
                     print("Defined single type (float, str, bool)")
-                    # Everyting else goes last
+                    # Everything else goes last
                     if (self.tFloat is not None) and (tname in self.tFloat):
                         simpleDtype = 'float'
                     elif (self.tStr is not None) and (tname in self.tStr):

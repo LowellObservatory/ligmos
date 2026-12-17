@@ -244,10 +244,10 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
                     #   Mesa, this could be a subtype of info stuffed into
                     #   a single topic like *.loisTelemetry
                     #
-                    # Also strip out the first letter of the 'best' version
-                    #   since it's just a "v" fudged in there.  See
-                    #   https://github.com/LowellObservatory/ligmos/issues/21
-                    #   for some details on that front.
+                    # Keep the full version tag (including the
+                    #   fudged-in "v"; an earlier [1:] strip truncated
+                    #   the tag value, see
+                    #   https://github.com/LowellObservatory/ligmos/issues/21)
                     #
                     # Remember; meas is a list and must remain a list!
                     meas = "%s_%s" % (meas[0], best)
@@ -255,7 +255,7 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
 
                 # Allow a quick exit here after parsing and sorting in case
                 #   we need to further organize the results in another function
-                #   before sending it off to the databse.  In most cases this
+                #   before sending it off to the database.  In most cases this
                 #   will be False, but it's handy sometimes (like PurpleAir).
                 if returnParsed is True:
                     return meas, ts, timeprec, fields
@@ -280,7 +280,7 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
             print(err.message.strip())
             print(err.reason.strip())
 
-        # Added for itteratively testing parsed packets outside of the
+        # Added for iteratively testing parsed packets outside of the
         #   usual operational mode (like in toymodels/PacketSchemer)
         if debug is True:
             print(fields)

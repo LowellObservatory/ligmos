@@ -30,11 +30,16 @@ def findNamedSchema(schemaList, schemaDict, tname):
     
     Args:
         schemaList: List of available schema names
-        schemaDict: Dictionary mapping schema names to XMLSchema objects
+        schemaDict: Dictionary mapping schema names to XMLSchema
+            objects; a topic with versioned schemas maps to a
+            {version tag: XMLSchema} dict instead (see schemaDicter)
         tname: Topic name to search for
     
     Returns:
-        XMLSchema object if found, None otherwise
+        XMLSchema object, or a {version tag: XMLSchema} dict for a
+        topic with versioned schemas (parserFlatPacket consumes that
+        dict and tries each version in turn); None when no schema
+        matches
     
     Note:
         If multiple schemas match the prefix, the first match is used

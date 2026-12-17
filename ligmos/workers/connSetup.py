@@ -42,7 +42,7 @@ def connAMQ_simple(comm, topics, listener=None):
         'activemq'; None for any other type.
     """
     # Now check the properties of this object to see if it's something we
-    #   actually regconize and then connect to
+    #   actually recognize and then connect to
     if comm.type.lower().startswith('activemq'):
         # We get brokerlistener back as a return just in case it was
         #   None initially, in which case amq.setupBroker would give one
@@ -88,7 +88,7 @@ def connAMQ(comm, amqtopics, baseid='ligmos', amqlistener=None):
         cobj = comm[commsection]
 
         # Now check the properties of this object to see if it's something we
-        #   actually regconize and then connect to
+        #   actually recognize and then connect to
         if cobj.type.lower().startswith('activemq'):
             # We get brokerlistener back as a return just in case it was
             #   None initially, in which case amq.setupBroker would give one
@@ -123,7 +123,7 @@ def connIDB_simple(cobj):
     """
     idb = None
     # Now check the properties of this object to see if it's something we
-    #   actually regconize and then connect to
+    #   actually recognize and then connect to
     if cobj.type.lower() == 'influxdb':
         # Create an influxdb object that can be spread around to
         #   connect and commit packets when they're created.
@@ -173,7 +173,7 @@ def connIDB(comm):
         cobj = comm[commsection]
 
         # Now check the properties of this object to see if it's something we
-        #   actually regconize and then connect to
+        #   actually recognize and then connect to
         if cobj.type.lower() == 'influxdb':
             # Create an influxdb object that can be spread around to
             #   connect and commit packets when they're created.

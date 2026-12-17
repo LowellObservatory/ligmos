@@ -201,7 +201,7 @@ def valChecks(kval):
     kval = kval.strip().split(",")
 
     # Trim off leading/trailing whitespace for each. Also make sure
-    #    that it's a list, no matter what, so we can itterate over it.
+    #    that is a list, no matter what, so we can iterate over it.
     kval = [kv.strip() for kv in kval]
 
     # kval is now definitely a list

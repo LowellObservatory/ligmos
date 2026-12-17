@@ -102,7 +102,7 @@ def setup_logging(logName='/tmp/wadsworth.log', nLogs=30, level='info'):
         LOG_LEVEL = logging.FATAL
 
     # Configure logging to log to a file, making a new file at midnight and
-    #  keeping the last 3 day's data.
+    #  keeping the last nLogs backups
     logger = logging.getLogger(__name__)
     # Set the log level to LOG_LEVEL
     logger.setLevel(LOG_LEVEL)
