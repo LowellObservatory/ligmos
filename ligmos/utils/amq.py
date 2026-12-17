@@ -534,8 +534,8 @@ def checkTopic(tpc):
         >>> checkTopic('/queue/myqueue')
         '/queue/myqueue'
     """
-    if not tpc.lower().startswith('/topic/') or \
-       not tpc.lower().startswith('/queue/'):
+    if not (tpc.lower().startswith('/topic/') or
+            tpc.lower().startswith('/queue/')):
         # If it's not already a topic or a queue, assume that it's at least
         #   a topic so it won't get silently ignored. Not the best, but
         #   not bad of a start at least.
