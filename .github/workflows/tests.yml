@@ -24,11 +24,9 @@ jobs:
       - name: Run test suite
         run: pytest -v
 
-  # Informational only: the legacy codebase has a large backlog of
-  # pre-existing lint findings.  This job tracks lint *regressions*
-  # (diff against master) rather than demanding a clean bill of health.
+  # Pylint gate: the codebase reached 10.00/10 in the packaging cleanup,
+  # so the check is a hard failure rather than informational.
   pylint:
-    continue-on-error: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

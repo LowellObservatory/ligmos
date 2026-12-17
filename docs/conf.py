@@ -56,9 +56,8 @@ autodoc_default_options = {
     'exclude-members': '__weakref__',
 }
 
-# Type hints settings
+# Type hints settings (sphinx core option)
 autodoc_typehints = 'description'
-autodoc_typehints_description_target = 'documented'
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
