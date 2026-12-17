@@ -275,11 +275,38 @@ def instAction(each, outertime=None):
 
 def instLooper(idict, runner, args, actions, updateArguments, baseYcmd,
                db=None, alarmtime=600):
+    """Loop over the instruments and run each instrument's action set.
+
+    Could bump the instrument loop out and back to the main calling
+    function if we want to do stuff per-instrument rather than on
+    all the instruments' results.
+
+    Each instrument's actions run in order under a per-action maxtime
+    timeout and a per-instrument alarmtime timeout; the loop breaks
+    early when an action sees the outer 'InstLoop' timeout or
+    runner.halt is set.
+
+    Args:
+        idict: Dict mapping instrument name to its configuration
+            object (host, port, user, password, database, ...)
+        runner: A HowtoStopNicely (or similar) whose ``halt`` flag is
+            checked between instruments
+        args: Parsed command line arguments (must have a ``debug``
+            bool)
+        actions: List of InstLoop actions for this instrument set
+        updateArguments: Callable (actions, iobj, args, baseYcmd,
+            db=dbObj) returning the per-instrument action list
+        baseYcmd: Base ycmd value handed to updateArguments
+        db: Optional dict of database objects keyed by the
+            instrument's ``database`` attribute. Defaults to None
+        alarmtime: Per-instrument timeout in seconds. Defaults to 600
+
+    Returns:
+        list: The per-action answers for the last instrument
+        processed (None where an action was not reached); an empty
+        list when idict is empty.
     """
-    Could bump the instrument loop out and back to the main calling function
-    if we want to do stuff per-instrument rather than on all the instruments'
-    results.
-    """
+    allanswers = []
     for inst in idict:
         iobj = idict[inst]
         dbObj = None

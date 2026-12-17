@@ -41,12 +41,33 @@ def calcMedian(vals):
 
 def ping(host, port=22, repeats=7, waittime=0.5, timeout=1,
          median=True, debug=False):
-    """
-    Want a decent number of pings since some hosts (like OS X) can
-    take a few seconds to wake up their hard drives if they're sleeping
+    """TCP-ping a host repeatedly and summarize the response times.
 
-    Also want to give them a decent number of seconds to wake up, since
-    the timeout doesn't issue an exception but does just give up
+    Want a decent number of pings since some hosts (like OS X) can
+    take a few seconds to wake up their hard drives if they're
+    sleeping.
+
+    Also want to give them a decent number of seconds to wake up,
+    since the timeout doesn't issue an exception but does just give
+    up.
+
+    Args:
+        host: Hostname or IP address to ping
+        port: TCP port to connect to. Defaults to 22
+        repeats: Number of pings to issue. Defaults to 7
+        waittime: Seconds to sleep between pings. Defaults to 0.5
+        timeout: Per-ping connect/DNS timeout in seconds. Defaults
+            to 1
+        median: Return the median of the pings instead of the full
+            lists. Defaults to True
+        debug: Print each scan result / timeout. Defaults to False
+
+    Returns:
+        tuple: (ping, dropped, dns) -- the TCP connect time(s) in ms,
+        the number of pings that dropped, and the DNS lookup time(s)
+        in ms. With median=True the times are a single median; with
+        median=False they are the per-ping lists (NaN for dropped
+        pings). When every ping dropped, ping and dns are -9999.
     """
     nretries = 0
     dropped = 0
@@ -89,7 +110,7 @@ def ping(host, port=22, repeats=7, waittime=0.5, timeout=1,
         ping = pres
         dns = dnss
 
-    if dropped == 7:
+    if dropped == repeats:
         ping = -9999.
         dns = -9999.
 

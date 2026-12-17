@@ -39,7 +39,9 @@ def getDirListing(loc, window=2, oldest=7300, dirmask="[0-9]{8}.*",
         window: Time window. Defaults to 2
         oldest: Oldest age in days. Defaults to 7300
         dirmask: Directory mask pattern. Defaults to "[0-9]{8}.*"
-        comptype: Comparison type. Defaults to 'newer'
+        comptype: 'newer' (directories newer than window) or 'older'
+            (older than window, down to oldest); anything else raises
+            ValueError. Defaults to 'newer'
         debug: Debug flag. Defaults to False
 
     Returns:
@@ -80,6 +82,8 @@ def getDirListing(loc, window=2, oldest=7300, dirmask="[0-9]{8}.*",
         # One final round of this to allow downselecting of files
         #   older than window but less than oldest
         recentmod = [it for it in recentmod if dstuff.dateDiff(it) <= oldest]
+    else:
+        raise ValueError("comptype must be 'newer' or 'older'")
 
     if debug is True:
         if recentmod != []:
@@ -109,10 +113,20 @@ def getDirListing(loc, window=2, oldest=7300, dirmask="[0-9]{8}.*",
 
 
 def recursiveSearcher(base, fileext="*.fits"):
-    """
-    Given a directory to start in and an optional extension to check for,
-    recursively search through the directories underneath and return the
-    list of files that match the fileext.
+    """Recursively find files matching the given extension(s).
+
+    Given a directory to start in and an optional extension to check
+    for, recursively search through the directories underneath and
+    return the list of files that match.
+
+    Args:
+        base: Directory to start the recursive search in
+        fileext: File extension mask (fnmatch pattern). A
+            comma-separated string matches multiple extensions
+            (e.g. ``"*.fits,*.txt"``). Defaults to ``"*.fits"``
+
+    Returns:
+        list: Sorted list of full paths of the matching files
     """
     # Quick hack to make it work with multiple file extensions
     allexts = fileext.split(",")
@@ -129,11 +143,22 @@ def recursiveSearcher(base, fileext="*.fits"):
 
 
 def checkDir(loc, debug=False):
-    """
+    """Check that a location exists on the local filesystem.
+
     Given a location, check to make sure that location actually exists
-    somewhere accessible on the filesystem.
+    somewhere accessible on the filesystem. ``~`` is expanded to the
+    user's home directory before checking.
 
     TODO: Merge/replace this with checkOutDir ?
+
+    Args:
+        loc: Location to check (``~`` is expanded)
+        debug: Print a message when the location is missing.
+            Defaults to False
+
+    Returns:
+        tuple: (exists, expanded_loc) -- a bool indicating whether the
+        location exists, and the fully expanded path.
     """
     # First expand any relative paths (expanduser takes ~/ to a real place)
     fqloc = expanduser(loc)
@@ -246,9 +271,14 @@ def checkFreeSpace(loc, debug=False):
 
 
 def deleteOldFiles(fdict):
-    """
-    fdict should be a dictionary whose key is the filename and the
-    value is that filename's determined age (in seconds)
+    """Delete the files in fdict one at a time.
+
+    Args:
+        fdict: Dictionary whose key is the filename (full path) and
+            the value is that filename's determined age (in seconds)
+
+    Prints a line per deletion; a file that cannot be removed
+    (OSError) is reported and skipped.
     """
     for key in fdict:
         print("Deleting %s since it's too old (%.3f hr)" %
@@ -261,9 +291,14 @@ def deleteOldFiles(fdict):
 
 
 def deleteOldDirectories(fdict):
-    """
-    fdict should be a dictionary whose key is the filename and the
-    value is that filename's determined age (in seconds)
+    """Delete the directories in fdict one at a time (recursively).
+
+    Args:
+        fdict: Dictionary whose key is the directory (full path) and
+            the value is that directory's determined age (in seconds)
+
+    Prints a line per deletion; a directory that cannot be removed
+    (OSError) is reported and skipped.
     """
     for key in fdict:
         print("Deleting %s since it's too old (%.3f hr)" %
@@ -276,12 +311,25 @@ def deleteOldDirectories(fdict):
 
 
 def findOldFiles(inloc, fmask, now, maxage=24., dtfmt="%Y%j%H%M%S%f"):
-    """
-    'maxage' is in hours
+    """Split files into current and out-of-date buckets by filename age.
 
-    Returns two dictionaries, one for the current (young) files and one
-    for the out-of-date (old) files. Both dicts are set up the same,
-    with the keys being the filenames and their values their determined age.
+    Glob inloc+fmask and parse each filename's timestamp against now
+    (see :func:`ligmos.utils.dateutils.getFilenameAgeDiff`).
+
+    Args:
+        inloc: Directory prefix to glob (should end in "/")
+        fmask: File mask/glob appended to inloc
+        now: Naive datetime to measure age from
+        maxage: Maximum age in *hours* (the value is multiplied by
+            3600). Defaults to 24.
+        dtfmt: strptime format of the filename. Defaults to
+            '%Y%j%H%M%S%f'
+
+    Returns:
+        tuple: (youngsters, goldenoldies) -- two dictionaries set up
+        the same, with the keys being the filenames and their values
+        their determined age (seconds); youngsters are within maxage,
+        goldenoldies are older.
     """
     maxage *= 60. * 60.
     flist = sorted(glob.glob(inloc + fmask))

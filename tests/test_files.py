@@ -1,4 +1,6 @@
 """Unit tests for ligmos.utils.files directory helpers (tmp_path based)."""
+import pytest
+
 from ligmos.utils import files
 
 
@@ -27,3 +29,10 @@ def test_check_out_dir_no_list(tmp_path):
     out = str(tmp_path / "out2")
     assert files.checkOutDir(out, getList=False) is None
     assert (tmp_path / "out2").is_dir()
+
+
+def test_get_dir_listing_bad_comptype_raises(tmp_path):
+    # Regression: an unknown comptype used to fall off the if/elif and
+    # crash with UnboundLocalError on `return recentmod`.
+    with pytest.raises(ValueError, match="comptype"):
+        files.getDirListing(str(tmp_path), comptype="bogus")

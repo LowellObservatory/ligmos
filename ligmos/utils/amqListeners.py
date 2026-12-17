@@ -64,10 +64,17 @@ class ParrotSubscriber(ConnectionListener):
 
     # Subclassing stomp.listener.ConnectionListener
     def on_message(self, frame):
-        """
+        """Print a received frame, optionally dictifying its XML body.
+
         Technically this could just be all replaced with the equivalent
         stomp.py printing parser, but that prints out stuff for every single
         message and action and that's just too much honestly.
+
+        Args:
+            frame: The STOMP frame to print; its destination's last
+                segment is used as the topic name and its body is
+                decoded as UTF-8 (a dictified XML parse when
+                self.dictify is True, otherwise the raw text)
         """
         # Makes it easier to move from STOMP 6->7
         headers = frame.headers
@@ -190,7 +197,7 @@ class LIGBaseConsumer(ConnectionListener):
         # Database handle
         self.dbconn = dbconn
 
-        if self.tXML is None and self.specialXMLTopics is None:
+        if self.tXML is None and not self.specialXMLTopics:
             # If we have no XML packets, skip the schema business because
             #   it's really not needed at all for this listener
             self.schemaDict = None
@@ -202,11 +209,18 @@ class LIGBaseConsumer(ConnectionListener):
             print(self.schemaDict)
 
     def on_message(self, frame):
-        """
+        """Route a received frame to the appropriate generic parser.
+
         Routes the messages (picked up from the frame) to the appropriate
         generic parsers.  Some capability for custom/special handling
         such as parsing with an XML schema and then handing off the result
         for further actions (especially queue command messages)
+
+        Args:
+            frame: The STOMP frame to route; its destination's last
+                segment is the topic name looked up in the special
+                topic lists, with a fallback through the JSON, XML,
+                and single-type (float/bool/str) parsers
         """
         # Makes it easier to move from STOMP 6->7
         headers = frame.headers
@@ -258,7 +272,7 @@ class LIGBaseConsumer(ConnectionListener):
                     theseTags = self.tJSON[tname]
                     mp.parseJSON(headers, body, tags=theseTags,
                                  db=self.dbconn, makeFlat=True)
-                elif tname in self.tXML:
+                elif (self.tXML is not None) and (tname in self.tXML):
                     print("Defined regular XML topic")
                     # full parsing of XML (schema-based) third
                     schema = myxml.findNamedSchema(self.schemaList,
@@ -278,7 +292,7 @@ class LIGBaseConsumer(ConnectionListener):
                                         timestampKey='influx_ts',
                                         schema=schema, db=self.dbconn,
                                         returnParsed=False)
-                elif (self.tFloat is not None) or (self.tFloat is not None) or\
+                elif (self.tFloat is not None) or\
                      (self.tBool is not None) or (self.tStr is not None):
                     print("Defined single type (float, str, bool)")
                     # Everyting else goes last
@@ -349,7 +363,8 @@ class queueMaintainer(LIGBaseConsumer):
 
     # pylint: disable-next=unused-argument
     def queueAdd(self, parsedPacketInfo, db=None):
-        """
+        """Add a parsed command packet to the broker's command queue.
+
         NOTE: parsedPacketInfo is really a tuple since it's coming in from
             parserFlatPacket (with returnParsed=True)!   That means we need
             to unpack it:
@@ -357,6 +372,14 @@ class queueMaintainer(LIGBaseConsumer):
             parsedPacketInfo == meas, ts, timeprec, fields
 
         db=None is needed for ligmos LIGBaseConsumer compatibility!!
+
+        Args:
+            parsedPacketInfo: The parserFlatPacket return tuple
+                (meas, ts, timeprec, fields); only the fields dict is
+                used. The packet is queued under its 'cmd_id' (a random
+                UUID is generated when that is missing)
+            db: Database connection, kept for LIGBaseConsumer
+                compatibility. Defaults to None
         """
         # Only the fields dict (index 3) is needed here
         _, _, _, parsedDict = parsedPacketInfo
