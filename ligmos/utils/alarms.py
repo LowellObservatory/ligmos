@@ -39,16 +39,16 @@ class TimeoutException(Exception):
         **kwargs: Arbitrary keyword arguments.
     """
     def __init__(self, *args, **kwargs):
+        """Initialize with arbitrary arguments passed verbatim to Exception."""
         Exception.__init__(self, *args, **kwargs)
 
 
 def setAlarm(handler=None, timeout=10, debug=False):
     """Set an alarm via :mod:`signal.alarm` for timeout seconds.
 
-    Analogous to :func:`dataservants.utils.alarms.setAlarm`,
-    but with a hardcoded handler function
-    :func:`raiseTimeout` called when
-    the timeout is exceeded.
+    Analogous to :func:`dataservants.utils.alarms.setAlarm`.
+    If no handler is given, :func:`raiseTimeout` is installed,
+    so an expired timeout raises :class:`TimeoutException`.
 
     Args:
         handler (function, optional)
@@ -57,7 +57,7 @@ def setAlarm(handler=None, timeout=10, debug=False):
             If None, then the handler :func:`raiseTimeout` is used.
         timeout (:obj:`int`, optional)
             Integer number of seconds to wait after which TimeoutException
-            is thrown and the handler is used.
+            is thrown and the handler is used.  Defaults to 10.
         debug (:obj:`bool`, optional)
             Bool to trigger additional debugging outputs. Defaults to False.
 
@@ -101,11 +101,11 @@ def raiseTimeout(signum, frame):
 
     Args:
         signum (:obj:`int`)
-            A signal number indicating which signal was recieved.
+            A signal number indicating which signal was received.
             See :obj:`signal` for details or in a terminal look
             at the output of ``kill -l``.
         frame (:obj:`frame`)
-            Stack frame of where the interrupt occured.
+            Stack frame of where the interrupt occurred.
 
     Raises:
         :class:`TimeoutException`
@@ -114,15 +114,15 @@ def raiseTimeout(signum, frame):
 
 
 class alarming:
-    """A class to contain an alarm instance.
+    """Stateless alarm convenience wrapper.
 
-    This class creates and maintans an alarm instance
-    object which can be both passed around and
-    used to change the timeout exception handler function.
+    Holds no state of its own: the three methods simply delegate to
+    the module-level setAlarm, clearAlarm, and raiseTimeout functions,
+    so an instance can be passed around as a handle to the alarm API.
 
     .. warning::
         It references and calls functions defined already, so it's really
-        just a convienence class that could probably be done away with.
+        just a convenience class that could probably be done away with.
     """
     def raiseTimeout(self, signum, frame):
         """Raise the :class:`TimeoutException` when the alarm goes off.

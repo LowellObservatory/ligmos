@@ -72,3 +72,13 @@ def test_read_hash_file_missing_returns_empty(tmp_path):
 
 def test_write_hash_file_empty_returns_false(tmp_path):
     assert hashes.writeHashFile({}, str(tmp_path / "empty.csv")) is False
+
+
+def test_read_hash_file_skips_short_rows(tmp_path):
+    # Regression: a blank (or truncated) CSV row raised IndexError
+    # instead of being skipped.
+    hfile = str(tmp_path / "hashes.csv")
+    with open(hfile, "w", encoding="utf-8") as f:
+        f.write("/data/a.fits,abc123\n\n/data/b.fits,def456\n")
+    back = hashes.readHashFile(hfile)
+    assert back == {"/data/a.fits": "abc123", "/data/b.fits": "def456"}

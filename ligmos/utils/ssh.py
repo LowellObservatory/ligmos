@@ -24,8 +24,14 @@ from . import multialarm
 
 
 class SSHWrapper():
+    """Paramiko SSH/SFTP wrapper for remote instrument access.
+
+    Loads system host keys with AutoAddPolicy for unknown hosts,
+    connects with retries under a multialarm.Timeout, and provides
+    sendCommand for remote shell commands and getFile/putFile for
+    SFTP transfers (each transfer bounded by its own timeout).
     """
-    """
+
     def __init__(self, host='', username='',
                  port=22, password='', retries=5, timeout=30.,
                  connectOnInit=True):
@@ -66,8 +72,10 @@ class SSHWrapper():
     def connect(self, maxtime=60):
         """Establish SSH connection with retry logic.
         
-        Attempts to connect to the remote host with exponential backoff.
-        Uses multialarm.Timeout to prevent hanging connections.
+        Attempts to connect to the remote host, retrying up to
+        self.retries times with a fixed 3-second delay between
+        attempts. Uses multialarm.Timeout to prevent the whole
+        connect/retry process from hanging past maxtime.
         
         Args:
             maxtime: Maximum time to spend attempting connection
@@ -168,7 +176,18 @@ class SSHWrapper():
                 print("Could not close SFTP connection")
 
     def getFile(self, lfile, rfile, timeout=120.):
-        """
+        """Copy a file from the remote host to local (SFTP get).
+
+        Args:
+            lfile: Local destination path (filename must be included)
+            rfile: Remote source path
+            timeout: Seconds before the transfer is declared hung.
+                Defaults to 120.0
+
+        Returns:
+            bool or None: True on success; False if the transfer
+            timed out (the SFTP session is dropped); None if there is
+            no active SFTP session.
         """
         try:
             with multialarm.Timeout(id_="SFTPXfer", seconds=timeout):
@@ -185,11 +204,23 @@ class SSHWrapper():
         return None
 
     def putFile(self, lfile, rfile, timeout=120.):
-        """
+        """Copy a local file to the remote host over SFTP.
+
         From the Paramiko SFTP docs:
 
         Note that the filename should be included.
         Only specifying a directory may result in an error.
+
+        Args:
+            lfile: Local file path to send
+            rfile: Remote file path to write to
+            timeout: Transfer timeout in seconds (armed as a
+                multialarm Timeout). Defaults to 120.
+
+        Returns:
+            bool or None: True on success; False when the transfer
+            timed out (the SFTP session is then dropped); None when
+            there is no SFTP session to transfer over.
         """
         try:
             with multialarm.Timeout(id_="SFTPXfer", seconds=timeout):
@@ -216,8 +247,10 @@ class SSHWrapper():
         Returns:
             tuple: (exit_status, stdout_data, stderr_data) where:
                 - exit_status: Command exit code (None if no connection)
-                - stdout_data: Standard output as string
-                - stderr_data: Standard error as string (always None)
+                - stdout_data: Standard output as string (None if no
+                    connection)
+                - stderr_data: An empty list on a live connection
+                    (stderr is never read); None if no connection
         """
         ses, stdout_data, stderr_data = None, None, None
         if self.ssh:
@@ -226,7 +259,7 @@ class SSHWrapper():
             stdin.close()
 
             # Just use the channel object in a simple way.
-            #   Went through many itterations with buffered reads,
+            #   Went through many iterations with buffered reads,
             #   all of which failed eventually in some obscure way.
             #   This is way easier for now and this should be visited
             #   if things start to drop out in the future.
@@ -244,8 +277,8 @@ class SSHWrapper():
             stdout.close()
             stderr.close()
         else:
-            print("SSH connection not opened!")
-            print("Trying to open it one more time...")
-            # Open once more
+            # There is no automatic reconnect here; the caller must
+            #   reconnect (self.connect()) and retry
+            print("SSH connection not opened! Reconnect and retry.")
 
         return ses, stdout_data, stderr_data

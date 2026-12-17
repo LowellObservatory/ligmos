@@ -21,10 +21,13 @@ from ..workers import confUtils as confutils
 
 
 def rawParser(confname):
-    """
-    A simple minded parsing of the given confname file.
+    """A simple minded parsing of the given confname file.
+
     Returns a configparser object, or None if the file is missing
     (or unreadable).
+
+    Args:
+        confname: Path to the configuration file to parse
     """
     config = None
     try:
@@ -40,25 +43,40 @@ def rawParser(confname):
 
 def parseConfig(conffile, confclass, passfile=None, debug=True,
                 searchCommon=True, enableCheck=True):
-    """
-    Parse the given .conf file.
+    """Parse the given .conf file.
 
-    if confclass is not None, the sections in conffile are attempted to
-    be put into the class referenced by confclass.  Note that this
-    should be a reference and *NOT* an instance.
+    confclass is *required*: it should be a class reference (and *NOT*
+    an instance), and every non-common section is instantiated into
+    it. Passing None raises a TypeError from assignConf.
 
-    If searchCommon is true, it attempts to look for 'database-' or 'broker-'
-    (or possibly other) tagged sections and assigns them to a
-    classes.baseTarget instance named 'comcfg' and if false, 'comcfg' is
-    set to None.
+    If searchCommon is true, it looks for 'database-', 'broker-',
+    'queue-', or 'online-' tagged sections, assigns each to an
+    instance of the appropriate class (see checkCommon), and removes
+    them from the main config. If false, 'comcfg' is set to None.
 
-    If enableCheck is true, it attempts to look at each (non-common) section
-    for the given 'enableKey' and if it's found, and is True, it's added to
-    a dict of sections organized by section title and returned.  If it's not
-    found, the section is assumed to be DISabled and not added to the returned
-    dict.  If enableCheck is False, all sections are returned as a dict.
+    If enableCheck is true, each remaining section is kept only when
+    its 'enabled' parameter is True; sections without it are assumed
+    to be DISABLED and not returned. If enableCheck is False, all
+    sections are returned except the configparser 'default' section,
+    which is always skipped.
 
-    Returns a dict of sections and None OR a classes.commonParams instance.
+    Args:
+        conffile: Path to the configuration file to parse
+        confclass: Class to instantiate each section into (a class
+            reference, not an instance)
+        passfile: Optional password file; matching sections get their
+            passwords assigned. Defaults to None
+        debug: Print the found/enabled/common sections. Defaults to True
+        searchCommon: Look for and pop the common tagged sections.
+            Defaults to True
+        enableCheck: Only return enabled sections. Defaults to True
+
+    Returns:
+        tuple: (finconfig, comcfg) where finconfig maps section titles
+        to confclass instances and comcfg maps common section titles
+        to their target instances (or None when searchCommon is
+        False); (None, None) when the config or pass file is missing
+        or unreadable.
     """
     config = rawParser(conffile)
 
@@ -125,12 +143,23 @@ def parseConfig(conffile, confclass, passfile=None, debug=True,
 
 
 def checkCommon(cfg):
-    """
+    """Pop the common tagged sections out of cfg and assign them.
+
     Expects that cfg is a dict of configparser sections, which are then
     assigned to an instance of an appropriate type for that section.
 
-    database- and broker- are of type classes.baseTarget
-    queue is of type classes.brokerCommandingTarget
+    Sections are matched by prefix tag:
+    - 'database-' and 'broker-' -> classes.baseTarget
+    - 'queue-' -> classes.brokerCommandingTarget
+    - 'online-' -> classes.onlineTarget
+
+    Args:
+        cfg: Dict mapping section title to its configparser section;
+            the common sections are popped out of it as they're found
+
+    Returns:
+        tuple: (remaining cfg, comms), where comms maps each common
+        section title to its assigned instance.
     """
     comms = {}
 
@@ -175,7 +204,7 @@ def checkEnabled(conf, enableKey='enabled'):
 
     Expects that conf is still a configparser instance.
 
-    Check the conf for sections with a paramater matching the 'enableKey'
+    Check the conf for sections with a parameter matching the 'enableKey'
     parameter and return that section IFF (if and only if) it is True.
 
     If the 'enableKey' is not found, it's assumed to be a disabled section
@@ -210,7 +239,10 @@ def getterMcGetterface(obj, key, lower=True):
         lower: Convert to lowercase. Defaults to True
 
     Returns:
-        Attribute value or None if not found
+        The attribute value, lowercased when lower is True and the
+        value is a string; None if the attribute does not exist or if
+        lower is True and the value has no .lower() method (e.g. it
+        is not a string).
     """
     try:
         kval = getattr(obj, key)
@@ -223,19 +255,37 @@ def getterMcGetterface(obj, key, lower=True):
 
 
 def regroupConfig(config, groupKey='instrument', ekeys=None, delim="_"):
-    """
+    """Reorganize the given (parsed) configuration by group.
+
     Reorganize the given (parsed) configuration to be a dict organized by
     the given groupKey.
 
-    If ekeys is not None, and if [hasattr(config[csect], key) for key in ekeys]
-    is True, they will be appended (in order, delimited by '_') onto the
-    groupKey to form the final grouping key in the returned dict.
+    The top-level key of the returned dict is the groupKey attribute
+    value of each section. If ekeys is a list, each section's ekey
+    attribute values (in order, delimited by '_') form the *inner*
+    dict key under that group; if ekeys is None or anything else that
+    is not a list, the groupKey value is reused as the inner key, and
+    the same fallback applies when a list is given but no ekey
+    matches.
+
+    Args:
+        config: Dict mapping section title to a configuration object
+        groupKey: Attribute holding each section's group. Defaults to
+            'instrument'
+        ekeys: Optional list of attributes (in order) used to build
+            the inner dict key. Defaults to None
+        delim: Separator between ekey values in the inner key.
+            Defaults to "_"
+
+    Returns:
+        dict: groupKey value -> {inner key: section object}; sections
+        without a groupKey attribute are skipped.
     """
     # Reorganize the configuration to be per-instrument
     perInst = {}
     for csect in config:
         inst = getterMcGetterface(config[csect], groupKey)
-        if inst is not None and ekeys is not None:
+        if inst is not None:
             if isinstance(ekeys, list):
                 keytags = None
                 for key in ekeys:
@@ -245,11 +295,14 @@ def regroupConfig(config, groupKey='instrument', ekeys=None, delim="_"):
                             keytags = exval
                         else:
                             keytags = "%s%s%s" % (keytags, delim, exval)
+                if keytags is None:
+                    # No extra tags matched for this section, so fall
+                    #   back to the groupKey value itself
+                    keytags = inst
             else:
                 # Default/fallback in case we didn't have any extra tags
                 keytags = inst
 
-        if inst is not None:
             # Does this instrument already exist in our final dict?
             #   If so, grab all of the defined devices so far
             iDevices = perInst.get(inst, {})

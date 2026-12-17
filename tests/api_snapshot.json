@@ -1472,7 +1472,7 @@
           "kind": "POSITIONAL_OR_KEYWORD"
         },
         "tags": {
-          "default": "{}",
+          "default": "None",
           "kind": "POSITIONAL_OR_KEYWORD"
         }
       }

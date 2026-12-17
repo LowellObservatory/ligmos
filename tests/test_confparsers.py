@@ -100,3 +100,47 @@ def test_check_enabled_filters(tmp_path):
     config = confparsers.rawParser(_write_conf(tmp_path))
     enabled = confparsers.checkEnabled(config, enableKey="enabled")
     assert set(enabled.keys()) == {"broker-testbroker", "myinstrument"}
+
+
+class _Section:
+    """Minimal section object: regroupConfig only getattr()s on it."""
+
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+def test_regroup_config_ekeys_none_uses_groupkey():
+    # Regression: with ekeys=None and sections that have the groupKey
+    # attribute, keytags was referenced before assignment
+    # (UnboundLocalError).
+    config = {"a": _Section(instrument="inst1"),
+              "b": _Section(instrument="inst2")}
+    out = confparsers.regroupConfig(config)
+    assert out == {"inst1": {"inst1": config["a"]},
+                   "inst2": {"inst2": config["b"]}}
+
+
+def test_regroup_config_ekeys_list_builds_inner_key():
+    config = {"a": _Section(instrument="inst1", device="d1", port="p1"),
+              "b": _Section(instrument="inst1", device="d2")}
+    out = confparsers.regroupConfig(config, ekeys=["device", "port"])
+    assert set(out.keys()) == {"inst1"}
+    # d2 has no port attribute, so only its device tag is used
+    assert set(out["inst1"].keys()) == {"d1_p1", "d2"}
+    assert out["inst1"]["d1_p1"] is config["a"]
+    assert out["inst1"]["d2"] is config["b"]
+
+
+def test_regroup_config_no_ekey_match_falls_back_to_groupkey():
+    # Regression: a list ekeys with no matching attribute left
+    # keytags as None, producing a None inner dict key.
+    config = {"a": _Section(instrument="inst1")}
+    out = confparsers.regroupConfig(config, ekeys=["device"])
+    assert out == {"inst1": {"inst1": config["a"]}}
+
+
+def test_regroup_config_skips_sections_without_groupkey():
+    config = {"a": _Section(instrument="inst1"),
+              "b": _Section(name="no instrument here")}
+    out = confparsers.regroupConfig(config)
+    assert set(out.keys()) == {"inst1"}

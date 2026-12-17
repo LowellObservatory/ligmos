@@ -27,21 +27,41 @@ alarmlist = []
 
 
 def __new_alarm(t, f, a, k):
+    """Build a heap entry: (absolute fire time, callback, args, keys).
+
+    The fire time is time() plus the requested delay, so the heap can
+    be ordered by when each alarm is due.
+    """
     return (t + time(), f, a, k)
 
 
 def __next_alarm():
+    """Seconds until the next alarm fires, or None if none are pending."""
     return int(round(alarmlist[0][0] - time())) if alarmlist else None
 
 
 def __set_alarm():
+    """Arm the signal alarm for the next pending entry (minimum 1s)."""
     return signal.alarm(max(__next_alarm(), 1))
 
 
 # Pre-3.3 exception name; part of the public API, keep as-is
 # pylint: disable-next=redefined-builtin
 class TimeoutError(Exception):
+    """Exception raised when a multialarm timeout fires.
+
+    Carries the configured error message and the alarm's ``id_``,
+    which callers use to tell their own timeouts apart from nested
+    ones.
+    """
+
     def __init__(self, message, id_=None):
+        """Store the error message and alarm id.
+
+        Args:
+            message: Human-readable error message
+            id_: Identifier of the alarm that fired. Defaults to None
+        """
         self.message = message
         self.id_ = id_
 
@@ -49,20 +69,35 @@ class TimeoutError(Exception):
 class Timeout:
     ''' ``id_`` allows for nested timeouts. '''
     def __init__(self, id_=None, seconds=1, error_message='Timeout'):
+        """Initialize the timeout context manager.
+
+        Args:
+            id_: Identifier used to distinguish nested timeouts when
+                the TimeoutError is raised. Defaults to None
+            seconds: Number of seconds before the timeout fires.
+                Defaults to 1. The underlying SIGALRM mechanism only
+                resolves whole seconds (minimum 1), so fractional
+                values are clamped.
+            error_message: Message carried by the raised
+                TimeoutError. Defaults to 'Timeout'
+        """
         self.this_alarm = None
         self.seconds = seconds
         self.error_message = error_message
         self.id_ = id_
 
     def handle_timeout(self):
+        """Raise the TimeoutError; the SIGALRM callback body."""
         raise TimeoutError(self.error_message, self.id_)
 
     def __enter__(self):
+        """Arm an alarm for self.seconds that calls handle_timeout."""
         self.this_alarm = alarm(self.seconds, self.handle_timeout)
 
     # Dunder signature convention: type/value/traceback
     # pylint: disable-next=redefined-builtin
     def __exit__(self, type, value, traceback):
+        """Cancel the pending alarm; a ValueError means it already fired."""
         try:
             cancel(self.this_alarm)
         except ValueError:

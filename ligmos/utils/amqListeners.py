@@ -64,10 +64,17 @@ class ParrotSubscriber(ConnectionListener):
 
     # Subclassing stomp.listener.ConnectionListener
     def on_message(self, frame):
-        """
+        """Print a received frame, optionally dictifying its XML body.
+
         Technically this could just be all replaced with the equivalent
         stomp.py printing parser, but that prints out stuff for every single
         message and action and that's just too much honestly.
+
+        Args:
+            frame: The STOMP frame to print; its destination's last
+                segment is used as the topic name and its body is
+                decoded as UTF-8 (a dictified XML parse when
+                self.dictify is True, otherwise the raw text)
         """
         # Makes it easier to move from STOMP 6->7
         headers = frame.headers
@@ -119,20 +126,44 @@ class ParrotSubscriber(ConnectionListener):
             if self.dictify is True:
                 print(res)
             else:
-                print(headers['timestamp'], body)
+                # Not every broker stamps a 'timestamp' header; .get()
+                #   keeps a message without one from killing the printer
+                print(headers.get('timestamp'), body)
 
 
 class LIGBaseConsumer(ConnectionListener):
+    """Base AMQ message consumer for the LIG stack.
+
+    Routes incoming messages to the right parser based on the topic:
+    topics mapped in the special parser dicts get topic-specific
+    handling, and everything else is handled by the generic parsers
+    (XML schema, float, string, bool, or JSON). Parsed XML packets
+    are optionally committed to a database via the dbconn handle.
+    The queueMaintainer subclass specializes the routing by adding
+    command-queue handling.
     """
-    """
+
     def __init__(self, dbconn=None,
                  tXML=None, tFloat=None, tStr=None, tBool=None,
                  tSpecial=None, tkXMLSpecial=None, tJSON=None):
-        """
-        Parameters:
-            tXML: messages that can be fully parsed by an XML schema and stored
-            kXML: messages that can be parsed with an XML schema, but then
-                require further work (usually due to the use of tags)
+        """Register the topic-to-parser maps for message routing.
+
+        Args:
+            dbconn: Database connection handle used by parsers that
+                commit. Defaults to None
+            tXML: List of topics fully parsed by an XML schema and
+                stored. Defaults to None
+            tFloat: List of topics parsed as floats. Defaults to None
+            tStr: List of topics parsed as strings. Defaults to None
+            tBool: List of topics parsed as bools. Defaults to None
+            tSpecial: Dict mapping topic name to a custom parser
+                method. Defaults to None
+            tkXMLSpecial: Dict mapping topic name to a custom parser
+                for messages that can be parsed with an XML schema
+                but then require further work (usually due to the use
+                of tags). Defaults to None
+            tJSON: Dict mapping topic name to its tags, for JSON
+                messages. Defaults to None
         """
         # This should be a *dict* mapping the topic name to a bound method
         #   that is the special/specific parser for that topic.  That lets us
@@ -158,7 +189,7 @@ class LIGBaseConsumer(ConnectionListener):
             self.specialXMLMap = tkXMLSpecial
             self.specialXMLTopics = list(tkXMLSpecial.keys())
 
-        # These topics are handeled entirely by generic parsers
+        # These topics are handled entirely by generic parsers
         self.tXML = tXML
         self.tFloat = tFloat
         self.tStr = tStr
@@ -168,7 +199,7 @@ class LIGBaseConsumer(ConnectionListener):
         # Database handle
         self.dbconn = dbconn
 
-        if self.tXML is None and self.specialXMLTopics is None:
+        if self.tXML is None and not self.specialXMLTopics:
             # If we have no XML packets, skip the schema business because
             #   it's really not needed at all for this listener
             self.schemaDict = None
@@ -180,11 +211,18 @@ class LIGBaseConsumer(ConnectionListener):
             print(self.schemaDict)
 
     def on_message(self, frame):
-        """
+        """Route a received frame to the appropriate generic parser.
+
         Routes the messages (picked up from the frame) to the appropriate
         generic parsers.  Some capability for custom/special handling
         such as parsing with an XML schema and then handing off the result
         for further actions (especially queue command messages)
+
+        Args:
+            frame: The STOMP frame to route; its destination's last
+                segment is the topic name looked up in the special
+                topic lists, with a fallback through the JSON, XML,
+                and single-type (float/bool/str) parsers
         """
         # Makes it easier to move from STOMP 6->7
         headers = frame.headers
@@ -236,7 +274,7 @@ class LIGBaseConsumer(ConnectionListener):
                     theseTags = self.tJSON[tname]
                     mp.parseJSON(headers, body, tags=theseTags,
                                  db=self.dbconn, makeFlat=True)
-                elif tname in self.tXML:
+                elif (self.tXML is not None) and (tname in self.tXML):
                     print("Defined regular XML topic")
                     # full parsing of XML (schema-based) third
                     schema = myxml.findNamedSchema(self.schemaList,
@@ -256,15 +294,15 @@ class LIGBaseConsumer(ConnectionListener):
                                         timestampKey='influx_ts',
                                         schema=schema, db=self.dbconn,
                                         returnParsed=False)
-                elif (self.tFloat is not None) or (self.tFloat is not None) or\
+                elif (self.tFloat is not None) or\
                      (self.tBool is not None) or (self.tStr is not None):
                     print("Defined single type (float, str, bool)")
-                    # Everyting else goes last
-                    if tname in self.tFloat:
+                    # Everything else goes last
+                    if (self.tFloat is not None) and (tname in self.tFloat):
                         simpleDtype = 'float'
-                    elif tname in self.tStr:
+                    elif (self.tStr is not None) and (tname in self.tStr):
                         simpleDtype = 'string'
-                    elif tname in self.tBool:
+                    elif (self.tBool is not None) and (tname in self.tBool):
                         simpleDtype = 'bool'
                     else:
                         print("WARNING - Unknown type! Skipping %s" % (tname))
@@ -289,9 +327,22 @@ class LIGBaseConsumer(ConnectionListener):
 
 
 class queueMaintainer(LIGBaseConsumer):
+    """LIGBaseConsumer variant that maintains a command queue.
+
+    The first two positional arguments are the command topic and the
+    reply topic. Command packets (flat-parsed XML, with a cmd_id tag)
+    are queued with a time-on-queue stamp so workers can pull them,
+    do the work, and send the results back on the reply topic.
     """
-    """
+
     def __init__(self, *args, **kwargs):
+        """Store the command/reply topics and register the queue handler.
+
+        Args:
+            *args: First is the command topic, second is the reply
+                topic (order matters!)
+            **kwargs: Passed through to LIGBaseConsumer.__init__
+        """
         # Pull out the command and reply topics from the arguments;
         #    cmd is first, reply is second!
         self.cmdTopic = args[0]
@@ -314,7 +365,8 @@ class queueMaintainer(LIGBaseConsumer):
 
     # pylint: disable-next=unused-argument
     def queueAdd(self, parsedPacketInfo, db=None):
-        """
+        """Add a parsed command packet to the broker's command queue.
+
         NOTE: parsedPacketInfo is really a tuple since it's coming in from
             parserFlatPacket (with returnParsed=True)!   That means we need
             to unpack it:
@@ -322,6 +374,16 @@ class queueMaintainer(LIGBaseConsumer):
             parsedPacketInfo == meas, ts, timeprec, fields
 
         db=None is needed for ligmos LIGBaseConsumer compatibility!!
+
+        Args:
+            parsedPacketInfo: The parserFlatPacket return tuple
+                (meas, ts, timeprec, fields); only the fields dict is
+                used. A packet whose fields dict is empty is skipped
+                (nothing is queued). The packet is queued under its
+                'cmd_id' (a random UUID is generated when that is
+                missing)
+            db: Database connection, kept for LIGBaseConsumer
+                compatibility. Defaults to None
         """
         # Only the fields dict (index 3) is needed here
         _, _, _, parsedDict = parsedPacketInfo
@@ -346,12 +408,13 @@ class queueMaintainer(LIGBaseConsumer):
             self.brokerQueue.update({cmduuid: parsedDict})
 
     def queueEmpty(self):
-        """
-        Pop all the current entries off of the command queue and return them
-        as a dict for actual action elsewhere.
+        """Pop all current entries off the command queue for action elsewhere.
 
-        Also return the time that the entries have sat on the queue for
-        later diagnostics if/when needed!
+        Returns:
+            list: One dict per queued command packet, in queue order;
+            each 'timeonqueue' entry is replaced with the seconds the
+            entry sat on the queue (rounded to 5 decimals). An empty
+            list is returned when the queue was empty.
         """
         # We NEED deepcopy() here to prevent the loop from being
         #   confused by a mutation/addition from the listener

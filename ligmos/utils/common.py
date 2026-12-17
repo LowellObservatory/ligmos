@@ -40,22 +40,34 @@ class processDescription():
     Attributes:
         func (:obj:`function`)
             Reference to the function that will be called with ``args``
-            and ``kwargs`` specified in this class.
+            and ``kwargs`` specified in this class. Defaults to None.
+        name (:obj:`str`)
+            Identifier for the action. Defaults to ''.
+        maxtime (:obj:`int`)
+            Timeout (seconds) armed around ``func`` by instAction.
+            Defaults to 60.
         timedelay (:obj:`int`)
-            Time to sleep before calling ``func``.
-        priority (:obj:`int`)
-            Relative priority to assign to ``func`` if using :mod:`sched`.
+            Time to sleep after ``func`` runs. Defaults to 0.
+        needSSH (:obj:`bool`)
+            Whether an SSH connection must be prepended to ``args``
+            first. Defaults to False.
         args (:obj:`list`)
             Positional arguments to send along to ``func``.
         kwargs (:obj:`dict`)
             Keyword arguments to send along to ``func``.
-
-
-        THIS NEEDS TO BE UPDATED!!!!!!
-
-    .. image:: https://media.giphy.com/media/12NUbkX6p4xOO4/giphy.gif
     """
     def __init__(self, **kwargs):
+        """Populate the action attributes from keyword arguments.
+
+        Defaults are set for every attribute (func=None, name='',
+        maxtime=60, timedelay=0., needSSH=False, args=[], kwargs={}),
+        then each keyword argument overrides the matching attribute,
+        so an action (a processDescription) can be fully described
+        from a configuration section.
+
+        Args:
+            **kwargs: Attribute name to value mappings.
+        """
         self.func = None
         self.name = ''
         self.maxtime = 60
@@ -88,8 +100,9 @@ class HowtoStopNicely():
         only sets the flag; it does not force termination.
     
     Attributes:
-        pidfile: Path to the PID sentinel file. Must be set after
-            initialization. Defaults to None.
+        pidfile: Optional path to a PID sentinel file (the class
+            neither reads nor deletes it; set it if your supervisor
+            needs it). Defaults to None.
         halt: Boolean flag indicating whether termination has been
             requested. Check this in your main loop. Defaults to False.
     
@@ -145,10 +158,10 @@ class HowtoStopNicely():
         to know that someone wants it to stop.
 
         Args:
-            signum: A signal number indicating which signal was recieved.
+            signum: A signal number indicating which signal was received.
                 See :obj:`signal` for details or in a terminal look
                 at the output of ``kill -l``.
-            frame: Stack frame of where the interrupt occured.
+            frame: Stack frame of where the interrupt occurred.
         """
         # Python3's signal module is way nicer...
         try:
@@ -168,7 +181,7 @@ def nicerExit(err=None):
     console rather then hidden away in a log.
 
     If ``err`` is specified then print that to the log, **then** reset
-    :obj:`sys.stdout` and :mod:`obj.stderr`.
+    :obj:`sys.stdout` and :obj:`sys.stderr`.
 
     Args:
         err: Could be either Exception or str data type, depending on how
@@ -208,7 +221,24 @@ def printPreamble(p, idict):
 
 
 def instAction(each, outertime=None):
-    """
+    """Run a single processDescription action under its maxtime timeout.
+
+    Calls each.func with each.args/each.kwargs inside a
+    multialarm.Timeout armed with each.maxtime seconds. Elapsed-time
+    diagnostics are printed, including time since the outer loop
+    start when outertime is given.
+
+    Args:
+        each: A processDescription describing one action (func, args,
+            kwargs, maxtime, name)
+        outertime: Optional naive datetime of the outer loop start,
+            used for the extra elapsed-time print. Defaults to None
+
+    Returns:
+        tuple: (ans, estop) -- the action's return value (None if it
+        timed out), and a flag that is True when the TimeoutError
+        came from the outer 'InstLoop' context, meaning the caller
+        should stop looping.
     """
     ans = None
     estop = False
@@ -245,11 +275,38 @@ def instAction(each, outertime=None):
 
 def instLooper(idict, runner, args, actions, updateArguments, baseYcmd,
                db=None, alarmtime=600):
+    """Loop over the instruments and run each instrument's action set.
+
+    Could bump the instrument loop out and back to the main calling
+    function if we want to do stuff per-instrument rather than on
+    all the instruments' results.
+
+    Each instrument's actions run in order under a per-action maxtime
+    timeout and a per-instrument alarmtime timeout; the loop breaks
+    early when an action sees the outer 'InstLoop' timeout or
+    runner.halt is set.
+
+    Args:
+        idict: Dict mapping instrument name to its configuration
+            object (host, port, user, password, database, ...)
+        runner: A HowtoStopNicely (or similar) whose ``halt`` flag is
+            checked between instruments
+        args: Parsed command line arguments (must have a ``debug``
+            bool)
+        actions: List of processDescription actions for this instrument set
+        updateArguments: Callable (actions, iobj, args, baseYcmd,
+            db=dbObj) returning the per-instrument action list
+        baseYcmd: Base ycmd value handed to updateArguments
+        db: Optional dict of database objects keyed by the
+            instrument's ``database`` attribute. Defaults to None
+        alarmtime: Per-instrument timeout in seconds. Defaults to 600
+
+    Returns:
+        list: The per-action answers for the last instrument
+        processed (None where an action was not reached); an empty
+        list when idict is empty.
     """
-    Could bump the instrument loop out and back to the main calling function
-    if we want to do stuff per-instrument rather than on all the instruments'
-    results.
-    """
+    allanswers = []
     for inst in idict:
         iobj = idict[inst]
         dbObj = None

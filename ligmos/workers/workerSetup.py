@@ -13,9 +13,10 @@
 This is for codes which are designed to live on one machine,
 and do some actions possibly passing things to other workers.
 
-There can only be one 'procname' instance running on a machine,
-controlled via a PID file in /tmp/ as well as some command line options to
-kill/restart the process.
+toServeMan is the main entry point: it builds the default command
+line parser (config, passes, log, nlogs, debug), optionally extends
+it, parses the arguments, optionally sets up rotating logging, and
+parses the configuration into instrument and common blocks.
 """
 
 
@@ -29,20 +30,19 @@ def toServeMan(conffile, passfile, log,
                logfile=True, enableCheck=True, desc=None):
     """Main entry point for worker setup.
 
-    Main entry point, which also handles arguments.
-
-    ... it's - it's a cookbook!
-
-    This will parse the arguments specified in XXXXXXXX
-
-    THIS IS OUT OF DATE! MUCH HAS CHANGED! LIVE IN FEAR!
+    Builds the default argument parser (with conffile, passfile, log,
+    and desc as the defaults), extends it with extraargs if given,
+    parses the command line, sets up rotating logging when logfile is
+    True, and parses the configuration file into instrument and
+    common blocks.
 
     Args:
         conffile: Path to configuration file
         passfile: Path to password file
         log: Log file path
         extraargs: Optional function to add extra arguments. Defaults to None
-        conftype: Configuration type class. Defaults to baseTarget
+        conftype: Class to instantiate each configuration section
+            into. Defaults to classes.baseTarget
         logfile: Enable logging to file. Defaults to True
         enableCheck: Check enabled status. Defaults to True
         desc: Description for argument parser. Defaults to None
@@ -72,8 +72,13 @@ def toServeMan(conffile, passfile, log,
     args = parser.parse_args()
 
     if logfile is True:
-        # Setup logging (optional arguments shown for clarity)
-        logs.setup_logging(logName=args.log, nLogs=args.nlogs)
+        # Setup logging (optional arguments shown for clarity).
+        # --nlogs uses nargs=1, so a command-line value arrives as a
+        #   single-element list; unwrap it so backupCount stays an int
+        #   (a list would TypeError at the first midnight rollover)
+        nlogs = args.nlogs[0] if isinstance(args.nlogs, list) \
+            else args.nlogs
+        logs.setup_logging(logName=args.log, nLogs=nlogs)
 
     # Read in the configuration file and act upon it
     idict, cblk = confparsers.parseConfig(args.config, conftype,

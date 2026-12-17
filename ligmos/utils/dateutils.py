@@ -38,9 +38,9 @@ def dateDiff(fstr, debug=False):
             Bool to trigger additional debugging outputs. Defaults to False.
 
     Returns:
-        diff (:class:`datetime.timedelta`)
-            Timedelta instance between now and the parsed
-            and converted ``fstr``. If ``fstr`` couldn't be converted,
+        diff (:obj:`float`)
+            Seconds (float) between now and the parsed and converted
+            ``fstr``. If ``fstr`` couldn't be converted,
             diff will be :obj:`None`.
     """
     dstr = basename(fstr)
@@ -77,9 +77,10 @@ def strToDate(st):
             String to attempt to convert
 
     Returns:
-        dted (:class:`datetime.datetime`)
+        dted (:class:`datetime.datetime` or None)
             Datetime instance converted from string, using
-            :func:`datetime.strptime`.
+            :func:`datetime.strptime`; None if neither format
+            matched.
 
             .. note::
                 :func:`datetime.strptime` is hard to link to, so look at
@@ -107,8 +108,22 @@ def strToDate(st):
 
 
 def getFilenameAgeDiff(fname, now, dtfmt="%Y%j%H%M%S%f"):
-    """
-    NOTE: HERE 'maxage' is already in seconds! Convert before calling.
+    """How many seconds ago the timestamp encoded in a filename is.
+
+    Parses the basename of fname with dtfmt and measures the
+    difference against now.
+
+    Args:
+        fname: Path to the file; only the basename is parsed
+        now: A naive datetime to measure from (same tz assumption as
+            the parsed filename -- both treated as local wall time)
+        dtfmt: strptime format of the basename. Defaults to
+            '%Y%j%H%M%S%f'
+
+    Returns:
+        float: Seconds between the filename timestamp and now; 0 if
+        the filename cannot be parsed (so the file counts as
+        "current" and is not deleted).
     """
     # Need to basename it to get just the actual filename and not the path
     beach = basename(fname)

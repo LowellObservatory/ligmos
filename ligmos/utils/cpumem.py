@@ -31,11 +31,15 @@ def find_procs_by_name(name, ignore=None):
     """Find processes by name.
 
     Args:
-        name: Process name to search for
-        ignore: Process name to ignore. Defaults to None
+        name: Process name to search for (matched against process
+            name, exe basename, or any cmdline argv basename)
+        ignore: List of names to exclude from the results; a matching
+            process is skipped even if it also matches name.
+            Defaults to None, which uses the built-in list
+            ['yvette.py', 'alfred.py', 'wadsworth.py']
 
     Returns:
-        List of process dictionaries
+        list: psutil.Process objects for every matching process
     """
     if ignore is None:
         ignore = ['yvette.py', 'alfred.py', 'wadsworth.py']
@@ -46,7 +50,7 @@ def find_procs_by_name(name, ignore=None):
         try:
             _name = p.info['name']
             cmd = p.info['cmdline']
-            exe = _name = p.info['exe']
+            exe = p.info['exe']
             exe = p.exe()
         except (psutil.AccessDenied, psutil.ZombieProcess):
             skip = True
@@ -76,7 +80,22 @@ def find_procs_by_name(name, ignore=None):
 
 
 def checkProcess(name='lois'):
-    """
+    """Look up running processes by name, with host diagnostics.
+
+    Args:
+        name: Process name to search for (psutil name or basename of
+            the executable). The string 'none' (case-insensitive)
+            means no search -- only the host info is returned.
+            Defaults to 'lois'
+
+    Returns:
+        dict: Host info (boottime, hostname) plus a 'PIDS' entry:
+        a dict keyed by PID with pid, cmdline, createtime, age
+        (seconds), exe, name, num_fds, num_threads, ppid, status,
+        terminal, and username for each matching process;
+        {'ProcessNotFound': True}
+        if a name was searched but nothing matched; None if no name
+        was searched.
     """
     fpdict = {}
     piddict = {}
@@ -169,7 +188,9 @@ def checkMemStats():
     """Get memory statistics.
 
     Returns:
-        Dict with memory usage statistics in GiB
+        dict: psutil virtual_memory fields with byte values converted
+        to GiB; the 'percent' entry is overwritten with the unitless
+        available/total fraction.
     """
     res = psutil.virtual_memory()
 

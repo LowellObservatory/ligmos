@@ -30,11 +30,16 @@ def findNamedSchema(schemaList, schemaDict, tname):
     
     Args:
         schemaList: List of available schema names
-        schemaDict: Dictionary mapping schema names to XMLSchema objects
+        schemaDict: Dictionary mapping schema names to XMLSchema
+            objects; a topic with versioned schemas maps to a
+            {version tag: XMLSchema} dict instead (see schemaDicter)
         tname: Topic name to search for
     
     Returns:
-        XMLSchema object if found, None otherwise
+        XMLSchema object, or a {version tag: XMLSchema} dict for a
+        topic with versioned schemas (parserFlatPacket consumes that
+        dict and tries each version in turn); None when no schema
+        matches
     
     Note:
         If multiple schemas match the prefix, the first match is used
@@ -80,7 +85,20 @@ def findNamedSchema(schemaList, schemaDict, tname):
 
 
 def checkSchema(topicname, packageName="ligmos", basepath=None):
-    """
+    """Load and validate the XSD schema for a topic.
+
+    Args:
+        topicname: Topic name (the schema file must be
+            <topicname>.xsd)
+        packageName: Package holding the schemas. Defaults to
+            'ligmos'
+        basepath: Explicit path to the schema directory; None means
+            the package's schemas/ directory. Defaults to None
+
+    Returns:
+        xmlschema.XMLSchema or None: The validated schema; None if
+        the schema is missing or fails to load (the problem is
+        printed).
     """
     # Put together the expected schema name
     if basepath is None:
@@ -106,7 +124,20 @@ def checkSchema(topicname, packageName="ligmos", basepath=None):
 
 
 def checkSample(topicname, packageName="ligmos", basepath=None):
-    """
+    """Read the sample XML for a topic (for testing/validation).
+
+    Args:
+        topicname: Topic name (the sample file must be
+            <topicname>.xml)
+        packageName: Package holding the samples. Defaults to
+            'ligmos'
+        basepath: Explicit path to the samples directory; None means
+            the package's schemas/xmlsamples/ directory. Defaults to
+            None
+
+    Returns:
+        str: The sample XML content; an empty string if the sample is
+        missing or unreadable (the problem is printed).
     """
     # Put together the expected schema name
     if basepath is None:
@@ -117,9 +148,9 @@ def checkSample(topicname, packageName="ligmos", basepath=None):
         sf = basepath + topicname + '.xml'
 
     try:
-        # Define the schema we'll use to convert datatypes. If it doesn't
-        #   exist, catch the exception and return 'None' to show that
-        #   the schema didn't exist where it was expected
+        # Read the sample; if it doesn't exist or can't be read, the
+        #   exception below makes us return '' to show that the sample
+        #   didn't exist where it was expected
         xmlstr = ""
         with open(sf, 'r', encoding='utf-8') as f:
             xmlstr = f.read()
@@ -133,9 +164,27 @@ def checkSample(topicname, packageName="ligmos", basepath=None):
 
 
 def schemaDicter(packageName="ligmos", schemaBasePath=None):
-    """
+    """Load every XSD schema and organize them by topic name.
+
     Grab all of the schemas in the package directory and return
     a dict organized by topic name.
+
+    Args:
+        packageName: Package holding the schemas directory.
+            Defaults to 'ligmos'
+        schemaBasePath: Explicit path to the schema directory; None
+            means the package's schemas/ directory. Defaults to None
+
+    Returns:
+        dict: topic name -> xmlschema.XMLSchema. A versioned schema
+        (the final dot-separated part of the file name is
+        "@tag_with_underscores", e.g. broker.topic.name.@v1_0_0.xsd)
+        is stored as topic name -> {version tag: XMLSchema} instead.
+        If a topic has both a plain schema and versioned ones, the
+        plain schema is stored under the reserved version key
+        'latest'. Versioned dicts have their keys in sorted order
+        with 'latest' last, so a consumer that tries the versions in
+        dict order gets a deterministic result.
     """
     sdict = {}
 
@@ -174,9 +223,9 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
         if dirBail is False:
             print("%s is a potential schema! Looking at it." % (schname))
 
-            # Try to peel off a version tag, if there is one. It needs to be a
-            #   very specific format!
-            # broker.topic.name.vX-Y-Z.xsd
+            # If the final dot-separated part of the filename looks like
+            #   "@vX_Y_Z" (e.g. "broker.topic.name.@v1_0_0.xsd") it's a
+            #   versioned schema. We'll store it as a dict of versions.
             schparts = schname.split(".")
             # if it starts with "@" AND also has underscores, it's probably
             #   a tag.  It's dumb but it works for now. Could be improved.
@@ -213,13 +262,25 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
                     #   clobber something else already stored
                     if origtag in sdict:
                         existingEntry = sdict[origtag]
+                        if not isinstance(existingEntry, dict):
+                            # A plain (unversioned) schema for this topic
+                            #   was stored first; keep it under the
+                            #   reserved 'latest' key alongside the
+                            #   versioned ones
+                            existingEntry = {'latest': existingEntry}
                         existingEntry.update(versionedSchema)
                         sdict.update({origtag: existingEntry})
                     else:
                         sdict.update({origtag: versionedSchema})
                 else:
                     print("Storing %s %s" % (origtag, schema))
-                    sdict.update({origtag: schema})
+                    if origtag in sdict and isinstance(sdict[origtag], dict):
+                        # A versioned dict was stored for this topic
+                        #   first; keep the plain schema alongside the
+                        #   versions under the reserved 'latest' key
+                        sdict[origtag]['latest'] = schema
+                    else:
+                        sdict.update({origtag: schema})
             except xmls.exceptions.XMLSchemaException as err:
                 print("xmlschema error!")
                 print(str(err))
@@ -228,5 +289,18 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
                 print("xmlschema error!")
                 print(str(err))
                 print("Schema for topic %s has been abandoned!" % (schname))
+
+    # Make the iteration order of versioned topics deterministic:
+    #   sorted version tags with the reserved 'latest' key last, so
+    #   parserFlatPacket's try-in-order resolution doesn't depend on
+    #   the filesystem listing order
+    for topic in list(sdict):
+        entry = sdict[topic]
+        if isinstance(entry, dict):
+            ordered = {k: entry[k] for k in sorted(k for k in entry
+                                                   if k != "latest")}
+            if "latest" in entry:
+                ordered["latest"] = entry["latest"]
+            sdict[topic] = ordered
 
     return sdict

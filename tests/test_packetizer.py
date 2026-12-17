@@ -55,3 +55,11 @@ def test_non_dict_fields_rejected():
     with pytest.raises(SystemExit):
         packetizer.makeInfluxPacket(meas=["m"], ts=None,
                                     tags=None, fields=["nope"])
+
+
+def test_validation_runs_even_with_empty_meas():
+    # Regression: the tags/fields/ts validation lived inside the
+    # per-measurement loop, so with an empty meas list it was
+    # silently skipped and bad input slipped through.
+    with pytest.raises(SystemExit):
+        packetizer.makeInfluxPacket(meas=[], tags="bogus")

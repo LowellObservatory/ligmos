@@ -21,7 +21,7 @@ Classes:
 
 Functions:
     queryConstructor: Construct InfluxDB query from databaseQuery object
-    getResultsDataFrame: Execute query and return pandas DataFrame
+    getResultsDataFrame: Execute a databaseQuery and return its results
 """
 import json
 import datetime as dt
@@ -32,7 +32,7 @@ import pandas as pd
 
 from requests.exceptions import ConnectionError as RCE
 
-# Import the (depreciated) influxdb-python library
+# Import the (deprecated) influxdb-python library
 try:
     import influxdb
     from influxdb import InfluxDBClient
@@ -50,7 +50,8 @@ class influx2obj():
 
     Args:
         tablename: Database table name. Defaults to None
-        connect: Auto-connect on init. Defaults to True
+        connect: Accepted for signature compatibility with influxobj;
+            ignored (this class never connects). Defaults to True
         host: Database host. Defaults to 'localhost'
         port: Database port. Defaults to 8086
         user: Database username. Defaults to 'marty'
@@ -64,7 +65,8 @@ class influx2obj():
 
         Args:
             tablename: Database table name. Defaults to None
-            connect: Auto-connect on init. Defaults to True
+            connect: Accepted for signature compatibility; ignored.
+                Defaults to True
             host: Database host. Defaults to 'localhost'
             port: Database port. Defaults to 8086
             user: Database username. Defaults to 'marty'
@@ -111,11 +113,13 @@ class influxobj():
         """Open database connection.
 
         Establishes connection to InfluxDB using stored credentials.
-        Sets self.client to None if connection fails.
+        Sets self.client to None if the connection attempt fails.
 
         Note:
             Catches exceptions but prints errors rather than raising them.
-            Check self.client after calling to verify connection success.
+            If the influxdb package is not importable, only a message is
+            printed and self.client is left unset, so check self.client
+            after calling to verify connection success.
         """
         if influxdb is not None:
             try:
@@ -134,15 +138,18 @@ class influxobj():
             print("InfluxDB-python not found or server not running!")
 
     def writeToDB(self, vals, table=None, timeprec='s', debug=False):
-        """
-        Given an opened InfluxDBClient, write stuff to the given dbname.
+        """Write a list of InfluxDB packets to the database.
 
-        BUG: InfluxDB errors are getting returned, not caught. Don't know why.
-        e.g.::
+        All errors are caught and printed, never raised; a failed write
+        (auth error, field type conflict, connection loss, or timeout)
+        also clears self.client so later calls fail fast.
 
-            400: {"error":"field type conflict: input field \"ping\" on
-                  measurement \"PingResults\" is type integer, already exists as
-                  type float"}
+        Args:
+            vals: List of InfluxDB packet dicts (from packetizer)
+            table: Database table to write to. Defaults to None
+            timeprec: InfluxDB time precision ('s', 'ms', 'ns', ...).
+                Defaults to 's'
+            debug: Print debug information. Defaults to False
         """
         # Make sure we're actually connected first
         if self.client is not None:
@@ -255,6 +262,20 @@ class influxobj():
 
     def singleCommit(self, packet, table=None, timeprec='s',
                      debug=False, close=True):
+        """Write one InfluxDB packet, reopening the connection if needed.
+
+        Any existing connection is closed and a fresh one opened
+        before the packet is written via writeToDB, and the
+        connection is closed again if close is True.
+
+        Args:
+            packet: InfluxDB packet dict (from packetizer)
+            table: Database table to write to. Defaults to None
+            timeprec: InfluxDB time precision ('s', 'ms', 'ns', ...).
+                Defaults to 's'
+            debug: Print debug information. Defaults to False
+            close: Close the connection after writing. Defaults to True
+        """
         if self.client is not None:
             self.closeDB()
         self.openDB()
@@ -264,14 +285,25 @@ class influxobj():
 
 
 def queryConstructor(dbq, debug=False):
-    """
-    dbq is type databaseQuery, which includes databaseConfig as
-    dbq.db.  More info in 'confHerder'.
+    """Construct an InfluxDB query string from a databaseQuery object.
 
-    dtime is time from present (in hours) to query back
+    dbq is type databaseQuery, which includes its databaseConfig as
+    dbq.database (host, port, user, password). The lookback window
+    dtime is the number of hours back from the present; it is only
+    read from dbq.rangehours when that is a string (unparseable
+    values, and non-string values, fall back to one hour).
 
     Allows grouping of the results by a SINGLE tag with multiple values.
-    No checking if you want all values for a given tag, so be explicit for now.
+    No checking if you want all values for a given tag, so be explicit
+    for now.
+
+    Args:
+        dbq: A classes.databaseQuery describing the query
+        debug: Print the search parameters. Defaults to False
+
+    Returns:
+        str or None: The InfluxDB query string; None for non-InfluxDB
+        database types.
     """
     # Default to a one-hour lookback if rangehours isn't a usable string
     dtime = 1
@@ -343,12 +375,22 @@ def queryConstructor(dbq, debug=False):
 
 
 def getResultsDataFrame(query, debug=False):
-    """
+    """Execute a databaseQuery and return its results.
+
     Attempts to distinguish queries that have results grouped by a tag
     vs. those which are just of multiple fields. May be buggy still.
 
     Handles no exceptions; take care of them yourself at call time,
     or submit pull requests to ligmos!
+
+    Args:
+        query: A classes.databaseQuery to execute
+        debug: Pass through to queryConstructor. Defaults to False
+
+    Returns:
+        pandas.DataFrame or dict: A DataFrame for ungrouped queries
+        and for empty result sets. Grouped (GROUP BY tag) results are
+        returned as a dict of DataFrames keyed by tag value.
     """
     querystr = queryConstructor(query, debug=debug)
 
@@ -393,14 +435,26 @@ def getResultsDataFrame(query, debug=False):
             elif isinstance(rkey, str):
                 betterResults = results[rkey]
 
-        # Check to make sure all of the expected columns are in our frame
-        cols = betterResults.columns.to_list()
-        for ecol in expectedCols:
-            if ecol not in cols:
-                print("Missing column %s in result set!" % (ecol))
-                betterResults[ecol] = None
-            else:
-                print("Found column %s in result set." % (ecol))
+        # Check to make sure all of the expected columns are in our
+        #   frame; GROUP BY results are a dict of frames, so check
+        #   each one.
+        if isinstance(betterResults, dict):
+            frames = list(betterResults.items())
+        else:
+            frames = [(None, betterResults)]
+
+        for tag, frame in frames:
+            cols = frame.columns.to_list()
+            for ecol in expectedCols:
+                if ecol not in cols:
+                    if tag is None:
+                        print("Missing column %s in result set!" % (ecol))
+                    else:
+                        print("Missing column %s in result set %s!"
+                              % (ecol, tag))
+                    frame[ecol] = None
+                else:
+                    print("Found column %s in result set." % (ecol))
     else:
         # This means that the query literally returned nothing at all, so
         #   we have to make the expected DataFrame ourselves so others

@@ -21,17 +21,29 @@ import psutil
 
 
 def check_if_running(pname='wadsworth', debug=False):
-    """
-    Check in the common temporary places for a wadsworth.pid file, and
-    if it finds one, return the found PID (if it still exists)
-    to help tell whether the script is really running or not already.
+    """Check whether a named process appears to already be running.
 
-    Assumes that the PID filename is of the form procname + '.pid'
+    Looks for a ``<pname>.pid`` file in the common pidfile locations
+    (/tmp, the platform tempdir, ~, /var/run) and checks whether the
+    recorded process still exists. Stale pidfiles are reported (and
+    removal is attempted).
+
+    Args:
+        pname: Process name to look for. Defaults to 'wadsworth'
+        debug: Print debug information. Defaults to False
+
+    Returns:
+        int: The actual PID if the running process's cmdline (or one
+        of its open files) references pname; the sentinel 1 if a
+        pidfile's process is alive but neither its cmdline nor its
+        open files reference pname; -1 if no pidfile was found or
+        none of the recorded processes are running.
     """
     # Most common PID file locations. Uses the tempfile module to attempt to
     #   get a cross-platform thing at least in place for the future
     #   the others are hardcoded because YOLO
-    locs = ['/tmp', tempfile.gettempdir(), '~', '/var/run']
+    locs = ['/tmp', tempfile.gettempdir(), os.path.expanduser('~'),
+            '/var/run']
     # Quick cludge for OS X keeping its tempdir as private but linux as public
     locs = set(locs)
     pid = []
@@ -78,25 +90,26 @@ def check_if_running(pname='wadsworth', debug=False):
                     if (pname.lower() in part.lower()) is True:
                         print("%s is running! Check PID %d" % (pname, each))
                         running_pid = each
-                if running_pid == -1:
-                    # If that didn't work...
-                    # Now check the open files to see if one of them is
-                    #   the procname; could happen with debuggers
+                if running_pid == 1:
+                    # The cmdline check didn't match (the sentinel is
+                    #   1, set above), so now check the open files to
+                    #   see if one of them is the procname; could
+                    #   happen with debuggers
                     for ofile in proc['open_files']:
                         # Make sure we're not just seeing the open PID file
                         #   running process, otherwise we'll get confused
                         if debug is True:
                             print(ofile.path)
                         if ofile.path != found[i]:
-                            if (pname in ofile.path.lower()) is True:
+                            if (pname.lower() in ofile.path.lower()) is True:
                                 print("%s is running! Check PID %d" % (pname,
                                                                        each))
                                 running_pid = each
             else:
                 print("Stale PID %d found. Removing it." % (each))
                 try:
-                    os.remove(each)
+                    os.remove(found[i])
                 except OSError:
-                    print("File %s was unremovable!" % (each))
+                    print("File %s was unremovable!" % (found[i]))
 
     return running_pid

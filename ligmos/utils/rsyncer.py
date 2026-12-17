@@ -24,13 +24,17 @@ def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
     Args:
         src: Source path
         dest: Destination path
-        cmd: Rsync command. Defaults to 'rsync'
-        args: Additional arguments. Defaults to None
+        cmd: Rsync command. Defaults to None, which uses 'rsync'
+        args: rsync arguments. Defaults to None, which uses
+            ['-armz', '--stats', '--partial']
         timeout: Timeout in seconds. Defaults to 600.
-        debug: Debug flag. Defaults to True
+        debug: Print rsync output and error details. Defaults to True
 
     Returns:
-        Tuple of (return_code, output_string)
+        tuple: (0, stats_dict) on success, where stats_dict comes from
+        parseRsyncStats; (-99, errstr) on timeout; (-999, errstr) on a
+        non-zero rsync return code; (-9999, errstr) if the rsync
+        command itself is not found.
     """
     if cmd is None:
         cmd = 'rsync'
@@ -67,14 +71,15 @@ def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
         return 0, gudstr
     except sub.TimeoutExpired as err:
         errstr = parseRsyncErr(err.stderr)
-        if errstr is None:
-            errstr = "'%s' took too long!" % (" ".join(err.cmd))
-        if debug is True:
+        if debug is True and err.stderr is not None:
             print("Full STDERR: ", end='')
             print((err.stderr).decode("utf-8"))
-
-        errstr = "'%s' timed out" % (" ".join(err.cmd))
-
+        if errstr is None:
+            errstr = "'%s' timed out" % (" ".join(err.cmd))
+        else:
+            # Keep the parsed rsync error so it doesn't get lost in
+            #   the generic timeout message
+            errstr = "'%s' timed out: %s" % (" ".join(err.cmd), errstr)
         return -99, errstr
     except sub.CalledProcessError as err:
         errstr = parseRsyncErr(err.stderr)
@@ -87,9 +92,9 @@ def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
 
         return -999, errstr
     except FileNotFoundError as err:
+        errstr = err.strerror
         if debug is True:
             print("rsync command not found!")
-            errstr = err.strerror
 
         return -9999, errstr
 
@@ -104,9 +109,9 @@ def parseRsyncErr(errbuf):
         errbuf: rsync stderr output as bytes or string
     
     Returns:
-        str or None: Extracted error message, or None if no error found.
-            If rsync error format detected, returns the message.
-            Otherwise returns the first line of output.
+        str or None: The first line of the stderr output when it
+        starts with 'rsync: '; None otherwise (including when the
+        input is neither bytes nor str).
     
     Example:
         err = parseRsyncErr(b"rsync: failed to open 'file.txt'")
@@ -118,7 +123,10 @@ def parseRsyncErr(errbuf):
     elif isinstance(errbuf, str) is True:
         errstr = errbuf
     else:
-        errstr = None
+        # None (or some other type) can't be parsed; the docstring
+        #   promises None back, so bail before the split below
+        print(errbuf)
+        return None
 
     print(errstr)
 
@@ -132,7 +140,18 @@ def parseRsyncErr(errbuf):
 
 
 def parseRsyncStats(outbuf):
-    """
+    """Parse rsync --stats output into a dict of transfer statistics.
+
+    Args:
+        outbuf: The rsync stats output as a byte string or str
+
+    Returns:
+        dict: Keys nfiles (itself a dict with nreg/ndir counts),
+        ncreated, ndeleted, and nregxfered (ints), plus totsize,
+        totxfersize, literaldata, matchdata, flistsize, flisttime,
+        flistxftertime, totsent, and totrecv (floats), for every
+        statistic present in the output. Unparseable values are left
+        as strings.
     """
     statusDict = {}
 
@@ -171,16 +190,34 @@ def parseRsyncStats(outbuf):
             strBeg = outstr.find(key)
             if strBeg != -1:
                 strEnd = outstr.find("\n", strBeg)
+                if strEnd == -1:
+                    # Key was on the final line of the output; snip on
+                    #   the end of the string rather than losing the
+                    #   last character to a slice to -1.
+                    strEnd = len(outstr)
                 subStr = outstr[strBeg: strEnd]
                 val = subStr.split(key)[1].strip()
                 # Some special handling of ones with extra stuff in the line
                 if mval == 'nfiles':
-                    vals = val.replace("(", "").replace(")", "").split(",")
-                    nf = int(vals[0].split(":")[1])
-                    nd = int(vals[1].split(":")[1])
+                    if "(" in val:
+                        vals = val.replace("(", "").replace(")", "")\
+                            .split(",")
+                        nf = int(vals[0].split(":")[1])
+                        nd = int(vals[1].split(":")[1])
+                    else:
+                        # No (reg: N, dir: N) breakdown in this line
+                        nf = int(val)
+                        nd = 0
                     val = {"nreg": nf, "ndir": nd}
+                elif mval in ('ncreated', 'ndeleted', 'nregxfered'):
+                    try:
+                        val = int(val)
+                    except ValueError:
+                        # Just leave it as a string, then
+                        pass
                 elif mval in ('totsize', 'totxfersize', 'literaldata',
-                              'matchdata', 'flisttime', 'flistxftertime'):
+                              'matchdata', 'flistsize', 'flisttime',
+                              'flistxftertime', 'totsent', 'totrecv'):
                     val = val.split()[0].strip()
                     try:
                         # Kill any commas in the numbers

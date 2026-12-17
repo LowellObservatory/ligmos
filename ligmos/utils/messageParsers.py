@@ -84,7 +84,35 @@ def flatten(d, parent_key='', sep='_'):
 
 def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
                      timestampKey='influx_ts', returnParsed=False):
-    """
+    """Parse a schema-validated XML packet into a flat InfluxDB packet.
+
+    Validates msg against the schema (trying each version in order
+    when a dict of schemas is given), converts the result to a flat
+    field dict (nested dicts are flattened), extracts the timestamp
+    field (timestampKey with _s/_ms/_ns precision), and either
+    returns the parsed pieces or builds and commits an InfluxDB
+    packet. The measurement name is the topic basename, with the
+    schema version appended when a versioned dict was used.
+
+    Args:
+        hed: AMQ message headers (the 'destination' key is the topic)
+        msg: XML message body
+        schema: An xmlschema XMLSchema, or a dict of
+            {version: XMLSchema} to try in order. Defaults to None
+        db: A database object with singleCommit(); None to skip the
+            write. Defaults to None
+        debug: Print debug information. Defaults to False
+        timestampKey: Base name of the timestamp field in the packet
+            (looked up as timestampKey_s/_ms/_ns). Defaults to
+            'influx_ts'
+        returnParsed: Return the parsed (meas, ts, timeprec, fields)
+            tuple instead of building/committing a packet.
+            Defaults to False
+
+    Returns:
+        tuple or None: (meas, ts, timeprec, fields) when
+        returnParsed is True; None otherwise (the packet is committed
+        to db instead when db is given).
     """
     # Default timestamp; the schema pass below may override it
     ts = None
@@ -126,6 +154,12 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
         #   database metric postfix if it is there
         best = None
         good = schema.is_valid(msg)
+
+    if best == "latest":
+        # The reserved key schemaDicter() uses for the plain,
+        #   unversioned schema of a mixed plain+versioned topic;
+        #   there's no version to postfix onto the measurement name
+        best = None
 
     # A DIRTY DIRTY HACK
     if schema is not None:
@@ -216,10 +250,10 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
                     #   Mesa, this could be a subtype of info stuffed into
                     #   a single topic like *.loisTelemetry
                     #
-                    # Also strip out the first letter of the 'best' version
-                    #   since it's just a "v" fudged in there.  See
-                    #   https://github.com/LowellObservatory/ligmos/issues/21
-                    #   for some details on that front.
+                    # Keep the full version tag (including the
+                    #   fudged-in "v"; an earlier [1:] strip truncated
+                    #   the tag value, see
+                    #   https://github.com/LowellObservatory/ligmos/issues/21)
                     #
                     # Remember; meas is a list and must remain a list!
                     meas = "%s_%s" % (meas[0], best)
@@ -227,7 +261,7 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
 
                 # Allow a quick exit here after parsing and sorting in case
                 #   we need to further organize the results in another function
-                #   before sending it off to the databse.  In most cases this
+                #   before sending it off to the database.  In most cases this
                 #   will be False, but it's handy sometimes (like PurpleAir).
                 if returnParsed is True:
                     return meas, ts, timeprec, fields
@@ -252,7 +286,7 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
             print(err.message.strip())
             print(err.reason.strip())
 
-        # Added for itteratively testing parsed packets outside of the
+        # Added for iteratively testing parsed packets outside of the
         #   usual operational mode (like in toymodels/PacketSchemer)
         if debug is True:
             print(fields)
@@ -265,7 +299,20 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
 
 
 def parserSimple(hed, msg, db=None, datatype='float'):
-    """
+    """Parse a single-value message into an InfluxDB packet.
+
+    Converts msg to the requested datatype (a failed conversion
+    yields the -9999 error sentinel, matching the instrument
+    convention), builds a one-field InfluxDB packet for the topic,
+    and commits it via db.singleCommit when db is given.
+
+    Args:
+        hed: AMQ message headers (the 'destination' key is the topic)
+        msg: Message body (the single value)
+        db: A database object with singleCommit(); None to skip the
+            write. Defaults to None
+        datatype: Target type -- 'float', 'string', or 'bool'.
+            Defaults to 'float'
     """
     # print("Parsing a simple float message: %s" % msg)
     topic = os.path.basename(hed['destination'])
@@ -307,11 +354,29 @@ def parserSimple(hed, msg, db=None, datatype='float'):
         db.singleCommit(packet, table=db.tablename, close=True)
 
 
-# tags is never mutated downstream (see packetizer.makeInfluxPacket) and
-#   debug is part of the public calling convention; keep the signature.
-# pylint: disable-next=dangerous-default-value, unused-argument
-def parseJSON(hed, msg, makeFlat=True, tags={}, db=None, debug=False):
-    """
+# tags is never mutated downstream (see packetizer.makeInfluxPacket,
+#   which converts None -> {}); None default avoids a shared mutable
+#   dict across calls. debug is part of the public calling
+#   convention; keep the signature.
+# pylint: disable-next=unused-argument
+def parseJSON(hed, msg, makeFlat=True, tags=None, db=None, debug=False):
+    """Parse a JSON message into an InfluxDB packet.
+
+    The JSON body is flattened (makeFlat=True) and each value is
+    converted to a float where possible, else kept as a string. The
+    packet is committed via db.singleCommit when db is given.
+
+    Args:
+        hed: AMQ message headers (the 'destination' key is the topic)
+        msg: JSON message body
+        makeFlat: Flatten nested JSON into dot-separated keys.
+            Defaults to True
+        tags: Optional tags dict for the packet. Defaults to None
+        db: A database object with singleCommit(); None to skip the
+            write. Defaults to None
+        debug: Part of the public calling convention; reserved.
+            Defaults to False
+
     With makeFlat=True, this will very closely resemble the setup that
     the PWI4 values arrive in and let us use most of the same codepath.
 
@@ -341,7 +406,9 @@ def parseJSON(hed, msg, makeFlat=True, tags={}, db=None, debug=False):
         # Just try to make everything a float, and if it fails it's a string!
         try:
             newVal = float(ndat[key])
-        except ValueError:
+        except (ValueError, TypeError):
+            # None (JSON null), lists, and nested objects (with
+            #   makeFlat=False) aren't floats; keep as a string
             newVal = str(ndat[key])
 
         fdat.update({key: newVal})

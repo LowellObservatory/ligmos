@@ -49,6 +49,15 @@ from . import amqListeners as amql
 
 
 class amqHelper():
+    """STOMP/ActiveMQ broker connection helper.
+
+    Wraps the stomp.py connection lifecycle for the LIG stack:
+    connect/disconnect, and subscribing to a list of topics with a
+    listener (defaults to ParrotSubscriber, which prints messages).
+    The STOMP protocol version is selected via the protocol argument
+    ('stomp10', 'stomp11', or anything else for the latest).
+    """
+
     def __init__(self, default_host, topics=None, user=None, passw=None,
                  port=61613, baseid='ligmos', connect=True, listener=None,
                  protocol=None):
@@ -92,7 +101,20 @@ class amqHelper():
             self.conn = None
 
     def connect(self, listener=None, subscribe=True):
-        """
+        """Establish the STOMP connection to self.host:port.
+
+        Picks the stomp.py Connection class from self.protocol,
+        registers the listener (as 'LIGmosSpy'; a warning is printed
+        if none is given), and connects. If subscribe is True and
+        self.topics is set, the topics are subscribed immediately.
+        On any connection failure self.conn is left as None and the
+        error is printed.
+
+        Args:
+            listener: A stomp ConnectionListener to receive messages.
+                Defaults to None
+            subscribe: Subscribe to self.topics after connecting.
+                Defaults to True
         """
         # TODO:
         #   Put a timer on connection
@@ -188,7 +210,8 @@ class amqHelper():
         if self.conn is not None:
             if isinstance(sub, str):
                 tid = "%s_%s" % (self.baseid, secrets.token_hex(nbytes=8))
-                tstr = "/topic/" + sub
+                # checkTopic() leaves already-prefixed destinations alone
+                tstr = checkTopic(sub)
                 # NOTE this is the STOMP.py subscribe call here.  stomp10
                 #   still lingers, and id is a keyword param so do it
                 if self.protocol == 'stomp10':
@@ -199,7 +222,7 @@ class amqHelper():
                 for activeTopic in sub:
                     print("Subscribing to %s" % (activeTopic))
                     tid = "%s_%s" % (self.baseid, secrets.token_hex(nbytes=8))
-                    tstr = "/topic/" + activeTopic
+                    tstr = checkTopic(activeTopic)
                     if self.protocol == 'stomp10':
                         self.conn.subscribe(tstr, id=tid)
                     else:
@@ -231,9 +254,10 @@ class amqHelper():
                 self.conn.send(destination=topic, body=message,
                                headers={'amq-msg-type': mtype,
                                         'reply-to': replyto})
-        info = "\nMessage sent to {} on topic {}:\n{}\n"
-        if debug is True:
-            print(info.format(self.host, topic, message))
+            # Only claim success if there was a connection to send over
+            info = "\nMessage sent to {} on topic {}:\n{}\n"
+            if debug is True:
+                print(info.format(self.host, topic, message))
 
 
 def setupAMQBroker(cblk, topics, baseid='ligmos', listener=None):
@@ -249,7 +273,9 @@ def setupAMQBroker(cblk, topics, baseid='ligmos', listener=None):
         listener: Custom listener instance. Defaults to None
     
     Returns:
-        amqHelper: Configured connection helper instance
+        tuple: (amqHelper, listener) -- the configured connection
+        helper and the listener instance actually registered (the
+        default ParrotSubscriber when listener is None)
     """
     # ActiveMQ connection checker
     conn = None
@@ -353,7 +379,9 @@ def checkConnections(amqbrokers, quiet=True, subscribe=True):
     Args:
         amqbrokers: Dictionary mapping broker names to lists of
             [amqHelper instance, listener instance]
-        quiet: Suppress status messages if True. Defaults to True
+        quiet: Suppress the 'Connection still valid' status message
+            if True (reconnection messages are always printed).
+            Defaults to True
         subscribe: Whether to resubscribe to topics on reconnection.
             Defaults to True
     
@@ -365,8 +393,8 @@ def checkConnections(amqbrokers, quiet=True, subscribe=True):
         amqbrokers = checkConnections(amqbrokers)
     """
     for bconn in amqbrokers:
-        # From above, amqbrokers is a dict with values that are a list of
-        #   connection object, list of topics, listener object
+        # amqbrokers is a dict with values that are lists of
+        #   [amqHelper instance, listener instance]
         connChecking = amqbrokers[bconn][0]
         thisListener = amqbrokers[bconn][1]
         if connChecking.conn is None:
@@ -398,15 +426,13 @@ def gatherTopics(iobj, queuerole=None):
     Args:
         iobj: Configuration object (brokerCommandingTarget,
             instrumentDeviceTarget, sneakyTarget, or snoopTarget)
-        queuerole: For brokerCommandingTarget, specifies 'client' or
-            'server' to determine which topic to use. Defaults to None
+        queuerole: For brokerCommandingTarget, specifies 'client'
+            (replytopic) or 'server' (cmdtopic). Defaults to None; if
+            omitted for a brokerCommandingTarget, an error is printed
+            and no topics are contributed for that object
     
     Returns:
-        list: List of topic strings to subscribe to
-    
-    Raises:
-        ValueError: If queuerole is required but not provided for
-            brokerCommandingTarget objects
+        list: De-duplicated list of topic strings to subscribe to
     """
     topics = []
     if isinstance(iobj, classes.brokerCommandingTarget):
@@ -414,7 +440,7 @@ def gatherTopics(iobj, queuerole=None):
         #   iobj.cmdtopic since it's a producer topic, and is where the
         #   commands will be coming in from.
         if queuerole is None:
-            print("ERROR! Must supply a queue role (server or cilent)")
+            print("ERROR! Must supply a queue role (server or client)")
         else:
             if queuerole.lower() == 'client':
                 if iobj.replytopic is not None:
@@ -506,6 +532,14 @@ def getAllTopics(config, comm, queuerole=None):
             commtype = ''
 
         if commtype.lower() == 'queue':
+            # Start from this broker's already-gathered topics (if any)
+            #   so queue topics merge in instead of clobbering, or
+            #   leaking in topics from whichever section ran last
+            try:
+                alltopics = amqtopics[brokerTag]
+            except KeyError:
+                alltopics = []
+
             thesetopics = gatherTopics(csObj, queuerole=queuerole)
             alltopics += thesetopics
 
@@ -561,7 +595,7 @@ def disconnectAll(amqbrokers):
         disconnectAll(amqbrokers)  # Clean shutdown
     """
     for bconn in amqbrokers:
-        # From above, amqbrokers is a dict with values that are a list of
-        #   connection object, list of topics, listener object
+        # amqbrokers is a dict with values that are lists of
+        #   [amqHelper instance, listener instance]
         connChecking = amqbrokers[bconn][0]
         connChecking.disconnect()

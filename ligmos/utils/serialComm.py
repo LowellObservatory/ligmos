@@ -24,7 +24,7 @@ def encoder(msg):
     """Encode message for serial transmission.
 
     Converts string messages to bytes with UTF-8 encoding.
-    If message is already bytes, returns unchanged.
+    Messages that are not strings (e.g. bytes) are returned unchanged.
 
     Args:
         msg: Message to encode (string or bytes)
@@ -44,7 +44,23 @@ def encoder(msg):
 
 
 def read_all(port, chunk_size=1024):
-    """Read all characters on the serial port and return them."""
+    """Read all currently available characters on the serial port.
+
+    Reads in chunks until a short read (fewer than chunk_size bytes
+    returned, which means the port waited its full timeout without
+    more data).
+
+    Args:
+        port: An open serial.Serial instance with a timeout set
+        chunk_size: Bytes to read per chunk; larger values fail
+            (time out) faster. Defaults to 1024
+
+    Returns:
+        bytes: Everything read from the port
+
+    Raises:
+        TypeError: If port.timeout is not set
+    """
     # https://stackoverflow.com/a/47614497
     if not port.timeout:
         raise TypeError('Port needs to have a timeout set!')
@@ -63,7 +79,14 @@ def read_all(port, chunk_size=1024):
 
 
 def serWriter(ser, msg):
-    """
+    """Write a message to an open serial port.
+
+    Args:
+        ser: An open serial.Serial instance
+        msg: Message string to write
+
+    Prints whether the full write succeeded, or the caught exception
+    on failure.
     """
     try:
         nwritten = ser.write(msg)
@@ -76,13 +99,28 @@ def serWriter(ser, msg):
 
 
 def serComm(host, port, cmds, timeout=1., debug=False):
-    """
-    WARNING: By using just a plain old "socket://" URL below, the connection
+    """Send commands to a device over a serial-over-TCP link.
+
+    WARNING: By using just a plain old "socket://" URL below, the
     connection is NOT encrypted and NO authentication is supported!
-    Only use it in trusted environments.  To get authentication, reconfigure
-    the MOXA (or whatever serial <-> socket server) to use RFC2217 ports.
+    Only use it in trusted environments.  To get authentication,
+    reconfigure the MOXA (or whatever serial <-> socket server) to
+    use RFC2217 ports.
 
     timeout is treated symmetrically as a read AND write timeout.
+
+    Args:
+        host: Hostname/IP of the serial-to-socket server
+        port: TCP port of the serial-to-socket server
+        cmds: Dict mapping a description to the actual command string
+            to send; the description tags the reply in the result
+        timeout: Read and write timeout in seconds. Defaults to 1.
+        debug: Print the raw replies. Defaults to False
+
+    Returns:
+        dict: description -> [reply bytes, naive UTC datetime the
+        reply started being read]; an empty dict when cmds is not a
+        dict.
     """
     allreplies = {}
     hosturl = "socket://%s:%s" % (host, port)
@@ -102,7 +140,7 @@ def serComm(host, port, cmds, timeout=1., debug=False):
                 # Get the answer; it'll take timeout seconds to return
                 byteReply = read_all(ser)
                 if debug is True:
-                    print("%d bytes recieved in response" % (len(byteReply)))
+                    print("%d bytes received in response" % (len(byteReply)))
                     print(byteReply)
 
                 # Store the stuff for returning
@@ -114,14 +152,33 @@ def serComm(host, port, cmds, timeout=1., debug=False):
 
 
 def serLocalComm(devpath, cmds, sParams, timeout=1., debug=True):
-    """
-    Ideally I would just combine this with the above and pass in appropriate
-    args as needed for a bare Serial instance, but this works for now.
+    """Send commands to a device on a local serial port.
+
+    Ideally I would just combine this with the above and pass in
+    appropriate args as needed for a bare Serial instance, but this
+    works for now.
 
     See
     https://github.com/pyserial/pyserial/blob/31fa4807d73ed4eb9891a88a15817b439c4eea2d/serial/serialutil.py#L79-L81
     for the definitions in pyserial; the only tricky ones are the parity
     definitions but they make sense.
+
+    Args:
+        devpath: Local serial device path (e.g. /dev/ttyUSB0)
+        cmds: Dict mapping a description to the actual command string
+            to send; the description tags the reply in the result
+        sParams: Dict with the serial parameters 'baud', 'data',
+            'parity', and 'stop'; missing keys fall back to 4800
+            baud, 8 data bits, no parity, 1 stop bit (present keys
+            are passed through to pyserial as-is)
+        timeout: Read and write timeout in seconds. Defaults to 1.
+        debug: Print the raw replies. Defaults to True (unlike
+            serComm)
+
+    Returns:
+        dict: description -> [reply bytes, naive UTC datetime the
+        reply started being read]; an empty dict when cmds is not a
+        dict.
     """
     allreplies = {}
 
@@ -154,7 +211,7 @@ def serLocalComm(devpath, cmds, sParams, timeout=1., debug=True):
                 # Get the answer; it'll take timeout seconds to return
                 byteReply = read_all(ser)
                 if debug is True:
-                    print("%d bytes recieved in response" % (len(byteReply)))
+                    print("%d bytes received in response" % (len(byteReply)))
                     print(byteReply)
 
                 # Store the stuff for returning
