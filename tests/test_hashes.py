@@ -17,6 +17,21 @@ def test_hashfunc_sha256_matches_hashlib(tmp_path):
     assert hasher.hexdigest() == hashlib.sha256(content).hexdigest()
 
 
+def test_hashfunc_sha3_256_matches_hashlib(tmp_path):
+    # Regression: the sha3 branches assigned hashlib.sha3_256 (the
+    # class) without calling it, so any sha3_256/sha3_512 request
+    # raised AttributeError on the first chunk.
+    fname, content = _make_file(tmp_path)
+    hasher = hashes.hashfunc(fname, htype="sha3_256")
+    assert hasher.hexdigest() == hashlib.sha3_256(content).hexdigest()
+
+
+def test_hashfunc_sha3_512_matches_hashlib(tmp_path):
+    fname, content = _make_file(tmp_path)
+    hasher = hashes.hashfunc(fname, htype="sha3_512")
+    assert hasher.hexdigest() == hashlib.sha3_512(content).hexdigest()
+
+
 def test_hashfunc_sha1_matches_hashlib(tmp_path):
     fname, content = _make_file(tmp_path)
     hasher = hashes.hashfunc(fname, htype="sha1")

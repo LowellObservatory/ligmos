@@ -8,6 +8,11 @@
 #
 #  @author: rhamilton
 
+"""File hashing and hash-file utilities.
+
+Chunked file hashing across multiple algorithms, plus
+CSV hash-file read/write helpers for rsync-style change detection.
+"""
 
 import io
 import csv
@@ -48,18 +53,19 @@ def hashfunc(fname, bsize=2**25, htype='xx64', debug=False):
             Defaults to False
     
     Returns:
-        str: Hexadecimal hash string
-    
+        hasher: An already-updated hashlib (or xxhash) hasher object.
+            Call ``.hexdigest()`` on it to get the hexadecimal hash string.
+
     Raises:
         FileNotFoundError: If fname does not exist
         IOError: If file cannot be read
-    
+
     Example:
-        >>> hash = hashfunc('/path/to/file.txt')
-        >>> print(hash)
+        >>> hasher = hashfunc('/path/to/file.txt')
+        >>> print(hasher.hexdigest())
         'a1b2c3d4...'
-        
-        >>> hash = hashfunc('/path/to/file.txt', htype='sha256')
+
+        >>> hasher = hashfunc('/path/to/file.txt', htype='sha256')
     """
     if htype.lower() == 'xx64':
         if xxhash is not None:
@@ -81,9 +87,9 @@ def hashfunc(fname, bsize=2**25, htype='xx64', debug=False):
         hasher = hashlib.sha512()
     # SHA-3 family (pylint might complain here, ignore it)
     elif htype.lower() == 'sha3_256':
-        hasher = hashlib.sha3_256
+        hasher = hashlib.sha3_256()
     elif htype.lower() == 'sha3_512':
-        hasher = hashlib.sha3_512
+        hasher = hashlib.sha3_512()
     else:
         if debug is True:
             print("Unknown hash: %s; using sha1" % (htype))
@@ -99,7 +105,17 @@ def hashfunc(fname, bsize=2**25, htype='xx64', debug=False):
 
 
 def readHashFile(hfname, debug=False, basenamed=False):
-    """
+    """Read a CSV hash file into a dict of {filename: hash} pairs.
+
+    Args:
+        hfname: Path to the CSV hash file (filename,hash per row)
+        debug: Print debug information. Defaults to False
+        basenamed: If True, dict keys are the basename of each
+            filename rather than the full path. Defaults to False
+
+    Returns:
+        dict: {filename: hash} pairs; an empty dict if the file is
+            missing or unreadable
     """
     if debug is True:
         print("Reading %s " % (hfname))
@@ -123,7 +139,16 @@ def readHashFile(hfname, debug=False, basenamed=False):
 
 
 def writeHashFile(mdict, hfname, debug=False):
-    """
+    """Write a {filename: hash} dict to a CSV hash file.
+
+    Args:
+        mdict: Dict of {filename: hash} pairs to write
+        hfname: Path to the CSV hash file to write
+        debug: Print debug information. Defaults to False
+
+    Returns:
+        bool: True on success; False if mdict is empty or the
+            write fails
     """
     try:
         with open(hfname, 'w', encoding='utf-8') as csvfile:
