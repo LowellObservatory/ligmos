@@ -8,23 +8,25 @@
 #
 #  @author: rhamilton
 
-"""One line description of module.
+"""Example of a custom STOMP message listener.
 
-Further description.
+Template for a listener that handles topics the generic
+LIGBaseConsumer doesn't cover. Pass an instance of the class to
+amq.setupAMQBroker as the listener to use it.
 """
 
 
 import xmltodict as xmld
 from stomp.listener import ConnectionListener
 
-import ligmos.utils as utils
+from ligmos.utils import xmlschemas
 
 
 class customConsumer(ConnectionListener):
     def __init__(self):
         """
         ALL listeners need to subclass ConnectionListener.
-        The listener will work in it's own thread, and on_message() is called
+        The listener will work in its own thread, and on_message() is called
         for each message on subscribed topics.
 
         See also:
@@ -32,14 +34,18 @@ class customConsumer(ConnectionListener):
         https://github.com/LowellObservatory/DataServants/blob/master/dataservants/iago/parsetopics.py
         """
         # Grab all the schemas that are in the ligmos library
-        self.schemaDict = utils.amq.schemaDicter()
+        self.schemaDict = xmlschemas.schemaDicter()
 
-    def on_message(self, headers, body):
+    def on_message(self, frame):
         """
         Basically subclassing stomp.listener.ConnectionListener.
-        This is called for each and every message from a subscribed topic,
-        so don't dilly dally in here!
+        STOMP delivers each message as a single frame, so pull the
+        headers and body out of it first. This is called for each and
+        every message from a subscribed topic, so don't dilly dally
+        in here!
         """
+        headers = frame.headers
+        body = frame.body
         # This is used to flag messages that ... well, are bad in some way.
         badMsg = False
 

@@ -155,6 +155,12 @@ def parserFlatPacket(hed, msg, schema=None, db=None, debug=False,
         best = None
         good = schema.is_valid(msg)
 
+    if best == "latest":
+        # The reserved key schemaDicter() uses for the plain,
+        #   unversioned schema of a mixed plain+versioned topic;
+        #   there's no version to postfix onto the measurement name
+        best = None
+
     # A DIRTY DIRTY HACK
     if schema is not None:
         try:

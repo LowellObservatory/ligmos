@@ -182,7 +182,9 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
         is stored as topic name -> {version tag: XMLSchema} instead.
         If a topic has both a plain schema and versioned ones, the
         plain schema is stored under the reserved version key
-        'latest'.
+        'latest'. Versioned dicts have their keys in sorted order
+        with 'latest' last, so a consumer that tries the versions in
+        dict order gets a deterministic result.
     """
     sdict = {}
 
@@ -287,5 +289,18 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
                 print("xmlschema error!")
                 print(str(err))
                 print("Schema for topic %s has been abandoned!" % (schname))
+
+    # Make the iteration order of versioned topics deterministic:
+    #   sorted version tags with the reserved 'latest' key last, so
+    #   parserFlatPacket's try-in-order resolution doesn't depend on
+    #   the filesystem listing order
+    for topic in list(sdict):
+        entry = sdict[topic]
+        if isinstance(entry, dict):
+            ordered = {k: entry[k] for k in sorted(k for k in entry
+                                                   if k != "latest")}
+            if "latest" in entry:
+                ordered["latest"] = entry["latest"]
+            sdict[topic] = ordered
 
     return sdict

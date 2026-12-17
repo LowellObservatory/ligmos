@@ -72,8 +72,13 @@ def toServeMan(conffile, passfile, log,
     args = parser.parse_args()
 
     if logfile is True:
-        # Setup logging (optional arguments shown for clarity)
-        logs.setup_logging(logName=args.log, nLogs=args.nlogs)
+        # Setup logging (optional arguments shown for clarity).
+        # --nlogs uses nargs=1, so a command-line value arrives as a
+        #   single-element list; unwrap it so backupCount stays an int
+        #   (a list would TypeError at the first midnight rollover)
+        nlogs = args.nlogs[0] if isinstance(args.nlogs, list) \
+            else args.nlogs
+        logs.setup_logging(logName=args.log, nLogs=nlogs)
 
     # Read in the configuration file and act upon it
     idict, cblk = confparsers.parseConfig(args.config, conftype,

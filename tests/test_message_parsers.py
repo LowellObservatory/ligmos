@@ -86,3 +86,39 @@ def test_parse_json_null_and_array_values_do_not_crash():
     assert packet["fields"]["a"] == 1.5
     assert packet["fields"]["b"] == "None"
     assert packet["fields"]["c"] == "[1, 2]"
+
+
+def test_parser_flat_packet_versioned_schema_measurement_naming():
+    # Regression: the reserved 'latest' key (schemaDicter's storage
+    # for the plain schema of a mixed plain+versioned topic) was used
+    # verbatim as the measurement suffix, creating 'topic_latest'
+    # measurements; and a real version that wins must keep its full
+    # tag (an old [1:] strip truncated the first tag value).
+    import xmlschema
+    xsd = (
+        '<?xml version="1.0"?>\n'
+        '<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">\n'
+        '  <xs:element name="root">\n'
+        '    <xs:complexType>\n'
+        '      <xs:sequence>\n'
+        '        <xs:element name="value" type="xs:string"/>\n'
+        '      </xs:sequence>\n'
+        '    </xs:complexType>\n'
+        '  </xs:element>\n'
+        '</xs:schema>\n'
+    )
+    schema = xmlschema.XMLSchema(xsd)
+    hed = {"destination": "/topic/lig.test.topic"}
+    msg = "<root><value>hi</value></root>"
+
+    # 'latest' wins (first in dict order): no version suffix at all
+    meas, _, _, _ = messageParsers.parserFlatPacket(
+        hed, msg, schema={"latest": schema, "v1.0.0": schema},
+        db=None, returnParsed=True)
+    assert meas == ["lig.test.topic"]
+
+    # A real version wins: the full tag is postfixed
+    meas, _, _, _ = messageParsers.parserFlatPacket(
+        hed, msg, schema={"v1.0.0": schema, "latest": schema},
+        db=None, returnParsed=True)
+    assert meas == ["lig.test.topic_v1.0.0"]

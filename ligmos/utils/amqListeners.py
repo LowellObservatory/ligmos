@@ -126,7 +126,9 @@ class ParrotSubscriber(ConnectionListener):
             if self.dictify is True:
                 print(res)
             else:
-                print(headers['timestamp'], body)
+                # Not every broker stamps a 'timestamp' header; .get()
+                #   keeps a message without one from killing the printer
+                print(headers.get('timestamp'), body)
 
 
 class LIGBaseConsumer(ConnectionListener):

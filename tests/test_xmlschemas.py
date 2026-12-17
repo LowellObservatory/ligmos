@@ -64,3 +64,14 @@ def test_schema_dicter_mixed_plain_and_versioned(capsys, tmp_path):
     assert isinstance(sdict["foo"], dict)
     assert "1.0" in sdict["foo"]
     assert "latest" in sdict["foo"]
+
+
+def test_schema_dicter_versioned_key_order_deterministic(capsys, tmp_path):
+    # Regression: versioned-dict key order followed the filesystem
+    # listing; sorted version tags with the reserved 'latest' key
+    # last keeps parserFlatPacket's try-in-order resolution stable.
+    (tmp_path / "bar.@2_0_0.xsd").write_text(_MIN_XSD, encoding="utf-8")
+    (tmp_path / "bar.@1_0_0.xsd").write_text(_MIN_XSD, encoding="utf-8")
+    (tmp_path / "bar.xsd").write_text(_MIN_XSD, encoding="utf-8")
+    sdict = xmlschemas.schemaDicter(schemaBasePath=str(tmp_path))
+    assert list(sdict["bar"].keys()) == ["1.0.0", "2.0.0", "latest"]
