@@ -44,3 +44,23 @@ def test_schema_dicter_external_path(capsys, tmp_path):
     shutil.copytree(str(src), str(tmp_path / "schemas"))
     sdict = xmlschemas.schemaDicter(schemaBasePath=str(tmp_path / "schemas"))
     assert "lig.joe.spy" in sdict
+
+
+_MIN_XSD = (
+    '<?xml version="1.0"?>\n'
+    '<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">\n'
+    '  <xs:element name="foo" type="xs:string"/>\n'
+    '</xs:schema>\n'
+)
+
+
+def test_schema_dicter_mixed_plain_and_versioned(capsys, tmp_path):
+    # Regression: a topic with both a plain schema and versioned
+    # ones crashed (AttributeError on XMLSchema.update) or silently
+    # dropped an entry, depending on load order.
+    (tmp_path / "foo.xsd").write_text(_MIN_XSD, encoding="utf-8")
+    (tmp_path / "foo.@1_0.xsd").write_text(_MIN_XSD, encoding="utf-8")
+    sdict = xmlschemas.schemaDicter(schemaBasePath=str(tmp_path))
+    assert isinstance(sdict["foo"], dict)
+    assert "1.0" in sdict["foo"]
+    assert "latest" in sdict["foo"]

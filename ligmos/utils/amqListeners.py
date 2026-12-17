@@ -296,11 +296,11 @@ class LIGBaseConsumer(ConnectionListener):
                      (self.tBool is not None) or (self.tStr is not None):
                     print("Defined single type (float, str, bool)")
                     # Everyting else goes last
-                    if tname in self.tFloat:
+                    if (self.tFloat is not None) and (tname in self.tFloat):
                         simpleDtype = 'float'
-                    elif tname in self.tStr:
+                    elif (self.tStr is not None) and (tname in self.tStr):
                         simpleDtype = 'string'
-                    elif tname in self.tBool:
+                    elif (self.tBool is not None) and (tname in self.tBool):
                         simpleDtype = 'bool'
                     else:
                         print("WARNING - Unknown type! Skipping %s" % (tname))
@@ -376,8 +376,10 @@ class queueMaintainer(LIGBaseConsumer):
         Args:
             parsedPacketInfo: The parserFlatPacket return tuple
                 (meas, ts, timeprec, fields); only the fields dict is
-                used. The packet is queued under its 'cmd_id' (a random
-                UUID is generated when that is missing)
+                used. A packet whose fields dict is empty is skipped
+                (nothing is queued). The packet is queued under its
+                'cmd_id' (a random UUID is generated when that is
+                missing)
             db: Database connection, kept for LIGBaseConsumer
                 compatibility. Defaults to None
         """

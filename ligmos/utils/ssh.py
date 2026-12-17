@@ -277,8 +277,8 @@ class SSHWrapper():
             stdout.close()
             stderr.close()
         else:
-            print("SSH connection not opened!")
-            print("Trying to open it one more time...")
-            # Open once more
+            # There is no automatic reconnect here; the caller must
+            #   reconnect (self.connect()) and retry
+            print("SSH connection not opened! Reconnect and retry.")
 
         return ses, stdout_data, stderr_data

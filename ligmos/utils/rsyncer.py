@@ -71,14 +71,15 @@ def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
         return 0, gudstr
     except sub.TimeoutExpired as err:
         errstr = parseRsyncErr(err.stderr)
-        if errstr is None:
-            errstr = "'%s' took too long!" % (" ".join(err.cmd))
-        if debug is True:
+        if debug is True and err.stderr is not None:
             print("Full STDERR: ", end='')
             print((err.stderr).decode("utf-8"))
-
-        errstr = "'%s' timed out" % (" ".join(err.cmd))
-
+        if errstr is None:
+            errstr = "'%s' timed out" % (" ".join(err.cmd))
+        else:
+            # Keep the parsed rsync error so it doesn't get lost in
+            #   the generic timeout message
+            errstr = "'%s' timed out: %s" % (" ".join(err.cmd), errstr)
         return -99, errstr
     except sub.CalledProcessError as err:
         errstr = parseRsyncErr(err.stderr)
@@ -122,7 +123,10 @@ def parseRsyncErr(errbuf):
     elif isinstance(errbuf, str) is True:
         errstr = errbuf
     else:
-        errstr = None
+        # None (or some other type) can't be parsed; the docstring
+        #   promises None back, so bail before the split below
+        print(errbuf)
+        return None
 
     print(errstr)
 

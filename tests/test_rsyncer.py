@@ -91,3 +91,21 @@ def test_subp_rsync_command_not_found():
     assert rc == -9999
     assert isinstance(errstr, str)
     assert errstr
+
+
+def test_parse_rsync_err_none_returns_none(capsys):
+    # Regression: non-bytes/str input (e.g. err.stderr is None on a
+    # timeout) raised AttributeError instead of returning None as
+    # the docstring promises.
+    assert rsyncer.parseRsyncErr(None) is None
+
+
+def test_subp_rsync_timeout_returns_timeout_status():
+    # Regression: the timeout handler crashed when err.stderr was
+    # None, and it unconditionally overwrote the parsed rsync error
+    # with a generic message.
+    rc, errstr = rsyncer.subpRsync(src="x", dest="y", cmd="sh",
+                                   args=["-c", "sleep 5"], timeout=1,
+                                   debug=False)
+    assert rc == -99
+    assert "timed out" in errstr

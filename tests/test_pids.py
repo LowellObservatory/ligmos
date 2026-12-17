@@ -51,3 +51,21 @@ def test_check_if_running_stale_pidfile_removed():
 def test_check_if_running_no_pidfile_returns_minus_one():
     # No pidfile for this name anywhere in the search locations
     assert pids.check_if_running("no-such-proc-%d" % os.getpid()) == -1
+
+
+def test_check_if_running_home_dir_pidfile(tmp_path, monkeypatch):
+    # Regression: '~' was searched literally (never expanded), so a
+    # pidfile in the home directory was never found.
+    monkeypatch.setattr(pids.os.path, "expanduser",
+                        lambda p: str(tmp_path))
+    marker = "ligmoshome%d" % os.getpid()
+    proc = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(30)", marker])
+    pidfile = tmp_path / (marker.lower() + ".pid")
+    pidfile.write_text(str(proc.pid), encoding="utf-8")
+    try:
+        assert pids.check_if_running(marker) == proc.pid
+    finally:
+        proc.terminate()
+        proc.wait()
+        pidfile.unlink(missing_ok=True)

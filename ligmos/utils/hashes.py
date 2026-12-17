@@ -118,7 +118,7 @@ def readHashFile(hfname, debug=False, basenamed=False):
 
     Returns:
         dict: {filename: hash} pairs; an empty dict if the file is
-            missing or unreadable
+            missing or unreadable; short/blank rows are skipped
     """
     if debug is True:
         print("Reading %s " % (hfname))
@@ -128,6 +128,9 @@ def readHashFile(hfname, debug=False, basenamed=False):
         with open(hfname, 'r', encoding='utf-8') as csvfile:
             reader = csv.reader(csvfile)
             for row in reader:
+                if len(row) < 2:
+                    # Skip short/blank rows (e.g. trailing blank lines)
+                    continue
                 if basenamed is True:
                     cdict = {basename(row[0]): row[1]}
                 else:

@@ -400,7 +400,9 @@ def parseJSON(hed, msg, makeFlat=True, tags=None, db=None, debug=False):
         # Just try to make everything a float, and if it fails it's a string!
         try:
             newVal = float(ndat[key])
-        except ValueError:
+        except (ValueError, TypeError):
+            # None (JSON null), lists, and nested objects (with
+            #   makeFlat=False) aren't floats; keep as a string
             newVal = str(ndat[key])
 
         fdat.update({key: newVal})

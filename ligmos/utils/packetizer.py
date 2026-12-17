@@ -46,38 +46,34 @@ def makeInfluxPacket(meas='', ts=None, tags=None,
     if fields is None:
         fields = {}
 
+    # Validate up front so bad tags/fields/ts fail even when meas is
+    #   empty (these checks used to live inside the loop below)
+    if not isinstance(tags, dict):
+        print("ERROR! tags must be of type dict.")
+        sys.exit(-1)
+    if isinstance(ts, dt.datetime):
+        # InfluxDB wants timestamps in nanoseconds from Epoch (1970/01/01)
+        #   but Grafana defaults to ms precision from Epoch.
+        #   influxdb-python is a little fuzzy here, so convert it ourselves
+        #   (dt.datetime.utcnow() doesn't supply .tzinfo, I think, and
+        #     that is what influxdb-python looks for to autoconvert)
+        # nsts = int(ts.timestamp() * 1e3)
+        pass
+    elif isinstance(ts, float):
+        print("ERROR! Timestamp can not be a float because dumb.")
+        sys.exit(-1)
+    if not isinstance(fields, dict):
+        print("ERROR! fields must be of type dict.")
+        sys.exit(-1)
+
     for m in meas:
         packet.update({'measurement': m})
-        if tags is not None:
-            if not isinstance(tags, dict):
-                print("ERROR! tags must be of type dict.")
-                sys.exit(-1)
-            else:
-                packet.update({'tags': tags})
-
-        if isinstance(ts, dt.datetime):
-            # InfluxDB wants timestamps in nanoseconds from Epoch (1970/01/01)
-            #   but Grafana defaults to ms precision from Epoch.
-            #   influxdb-python is a little fuzzy here, so convert it ourselves
-            #   (dt.datetime.utcnow() doesn't supply .tzinfo, I think, and
-            #     that is what influxdb-python looks for to autoconvert)
-            # nsts = int(ts.timestamp() * 1e3)
-            pass
-        elif isinstance(ts, float):
-            print("ERROR! Timestamp can not be a float because dumb.")
-            sys.exit(-1)
-        elif ts is None:
-            # If we don't specify a timestamp, don't even put it in the packet
-            pass
-        else:
-            # Also assume that it's right. But this is probably the
-            #   weakest link of all of these
+        packet.update({'tags': tags})
+        if ts is not None and not isinstance(ts, dt.datetime):
+            # If we don't specify a timestamp, don't even put it in
+            #   the packet. Otherwise assume that it's right. But this
+            #   is probably the weakest link of all of these
             packet.update({'time': ts})
-
-        if not isinstance(fields, dict):
-            print("ERROR! fields must be of type dict.")
-            sys.exit(-1)
-
         packet.update({'fields': fields})
 
     if debug is True:

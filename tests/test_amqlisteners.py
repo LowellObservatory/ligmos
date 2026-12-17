@@ -27,3 +27,19 @@ def test_orphan_message_with_none_txml_is_orphan_not_wtf(capsys):
     out = capsys.readouterr().out
     assert "WTF" not in out
     assert "Orphan topic" in out
+
+
+def test_bool_only_listener_routes_message(monkeypatch, capsys):
+    # Regression: the single-type branch did `tname in self.tFloat`
+    # even when tFloat was None, raising a TypeError that the
+    # catch-all swallowed, so a consumer configured with only tBool
+    # dropped every message.
+    from ligmos.utils import messageParsers as mp
+    calls = []
+    monkeypatch.setattr(
+        mp, "parserSimple",
+        lambda hed, msg, db, datatype: calls.append(datatype))
+    listener = amqListeners.LIGBaseConsumer(tBool=["t.b"])
+    listener.on_message(_Frame("/topic/t.b", b"true"))
+    assert calls == ["bool"]
+    assert "WTF" not in capsys.readouterr().out

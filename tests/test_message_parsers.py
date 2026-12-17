@@ -72,3 +72,17 @@ def test_parser_simple_no_db_does_not_raise(capsys):
     hed = {"destination": "/topic/lig.test.float"}
     # db=None must be a valid no-op path
     messageParsers.parserSimple(hed, "1.0", db=None, datatype="float")
+
+
+def test_parse_json_null_and_array_values_do_not_crash():
+    # Regression: float(None) raises TypeError, which the old
+    # `except ValueError` didn't catch, so a JSON null value (and a
+    # list/object with makeFlat=False) crashed message handling.
+    db = FakeDB()
+    hed = {"destination": "/topic/lig.test.json"}
+    messageParsers.parseJSON(hed, '{"a": 1.5, "b": null, "c": [1, 2]}',
+                             db=db)
+    (packet,) = db.commits[0]["packet"]
+    assert packet["fields"]["a"] == 1.5
+    assert packet["fields"]["b"] == "None"
+    assert packet["fields"]["c"] == "[1, 2]"

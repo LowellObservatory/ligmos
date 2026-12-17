@@ -143,9 +143,9 @@ def checkSample(topicname, packageName="ligmos", basepath=None):
         sf = basepath + topicname + '.xml'
 
     try:
-        # Define the schema we'll use to convert datatypes. If it doesn't
-        #   exist, catch the exception and return 'None' to show that
-        #   the schema didn't exist where it was expected
+        # Read the sample; if it doesn't exist or can't be read, the
+        #   exception below makes us return '' to show that the sample
+        #   didn't exist where it was expected
         xmlstr = ""
         with open(sf, 'r', encoding='utf-8') as f:
             xmlstr = f.read()
@@ -172,9 +172,12 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
 
     Returns:
         dict: topic name -> xmlschema.XMLSchema. A versioned schema
-        (file name ending in "@tag_with_underscores") is stored as
-        topic name -> {version tag: XMLSchema} instead, merged with
-        any earlier entry for the same topic.
+        (the final dot-separated part of the file name is
+        "@tag_with_underscores", e.g. broker.topic.name.@v1_0_0.xsd)
+        is stored as topic name -> {version tag: XMLSchema} instead.
+        If a topic has both a plain schema and versioned ones, the
+        plain schema is stored under the reserved version key
+        'latest'.
     """
     sdict = {}
 
@@ -213,9 +216,9 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
         if dirBail is False:
             print("%s is a potential schema! Looking at it." % (schname))
 
-            # Try to peel off a version tag, if there is one. It needs to be a
-            #   very specific format!
-            # broker.topic.name.vX-Y-Z.xsd
+            # If the final dot-separated part of the filename looks like
+            #   "@vX_Y_Z" (e.g. "broker.topic.name.@v1_0_0.xsd") it's a
+            #   versioned schema. We'll store it as a dict of versions.
             schparts = schname.split(".")
             # if it starts with "@" AND also has underscores, it's probably
             #   a tag.  It's dumb but it works for now. Could be improved.
@@ -252,13 +255,25 @@ def schemaDicter(packageName="ligmos", schemaBasePath=None):
                     #   clobber something else already stored
                     if origtag in sdict:
                         existingEntry = sdict[origtag]
+                        if not isinstance(existingEntry, dict):
+                            # A plain (unversioned) schema for this topic
+                            #   was stored first; keep it under the
+                            #   reserved 'latest' key alongside the
+                            #   versioned ones
+                            existingEntry = {'latest': existingEntry}
                         existingEntry.update(versionedSchema)
                         sdict.update({origtag: existingEntry})
                     else:
                         sdict.update({origtag: versionedSchema})
                 else:
                     print("Storing %s %s" % (origtag, schema))
-                    sdict.update({origtag: schema})
+                    if origtag in sdict and isinstance(sdict[origtag], dict):
+                        # A versioned dict was stored for this topic
+                        #   first; keep the plain schema alongside the
+                        #   versions under the reserved 'latest' key
+                        sdict[origtag]['latest'] = schema
+                    else:
+                        sdict.update({origtag: schema})
             except xmls.exceptions.XMLSchemaException as err:
                 print("xmlschema error!")
                 print(str(err))

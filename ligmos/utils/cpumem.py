@@ -50,7 +50,7 @@ def find_procs_by_name(name, ignore=None):
         try:
             _name = p.info['name']
             cmd = p.info['cmdline']
-            exe = _name = p.info['exe']
+            exe = p.info['exe']
             exe = p.exe()
         except (psutil.AccessDenied, psutil.ZombieProcess):
             skip = True

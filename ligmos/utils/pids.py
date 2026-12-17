@@ -33,15 +33,17 @@ def check_if_running(pname='wadsworth', debug=False):
         debug: Print debug information. Defaults to False
 
     Returns:
-        int: The actual PID if the running process's cmdline contains
-        pname; the sentinel 1 if a pidfile's process is alive but its
-        cmdline does not contain pname; -1 if no pidfile was found or
+        int: The actual PID if the running process's cmdline (or one
+        of its open files) references pname; the sentinel 1 if a
+        pidfile's process is alive but neither its cmdline nor its
+        open files reference pname; -1 if no pidfile was found or
         none of the recorded processes are running.
     """
     # Most common PID file locations. Uses the tempfile module to attempt to
     #   get a cross-platform thing at least in place for the future
     #   the others are hardcoded because YOLO
-    locs = ['/tmp', tempfile.gettempdir(), '~', '/var/run']
+    locs = ['/tmp', tempfile.gettempdir(), os.path.expanduser('~'),
+            '/var/run']
     # Quick cludge for OS X keeping its tempdir as private but linux as public
     locs = set(locs)
     pid = []
@@ -99,7 +101,7 @@ def check_if_running(pname='wadsworth', debug=False):
                         if debug is True:
                             print(ofile.path)
                         if ofile.path != found[i]:
-                            if (pname in ofile.path.lower()) is True:
+                            if (pname.lower() in ofile.path.lower()) is True:
                                 print("%s is running! Check PID %d" % (pname,
                                                                        each))
                                 running_pid = each

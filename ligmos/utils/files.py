@@ -226,16 +226,14 @@ def checkFreeSpace(loc, debug=False):
     fqloc = expanduser(loc)
 
     # Make sure the place actually exists...
-    if checkDir(loc) is False:
-        if debug is True:
-            print("Fatal Error: %s doesn't exist!" % (loc))
-        return None
     try:
         # TODO: statvfs kinda sucks and I should replace this with psutil
+        # statvfs() raises if the location doesn't exist (or is
+        #   unreadable), so there's no space to report
         osstatvfs = statvfs(fqloc)
     except Exception as e:
         if debug is True:
-            print("Unknown Error: %s" % (str(e)))
+            print("Fatal Error: %s doesn't exist! (%s)" % (loc, str(e)))
         return None
 
     if debug is True:
