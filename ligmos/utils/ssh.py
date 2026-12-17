@@ -204,11 +204,23 @@ class SSHWrapper():
         return None
 
     def putFile(self, lfile, rfile, timeout=120.):
-        """
+        """Copy a local file to the remote host over SFTP.
+
         From the Paramiko SFTP docs:
 
         Note that the filename should be included.
         Only specifying a directory may result in an error.
+
+        Args:
+            lfile: Local file path to send
+            rfile: Remote file path to write to
+            timeout: Transfer timeout in seconds (armed as a
+                multialarm Timeout). Defaults to 120.
+
+        Returns:
+            bool or None: True on success; False when the transfer
+            timed out (the SFTP session is then dropped); None when
+            there is no SFTP session to transfer over.
         """
         try:
             with multialarm.Timeout(id_="SFTPXfer", seconds=timeout):

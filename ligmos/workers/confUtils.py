@@ -23,10 +23,20 @@ Functions:
 
 
 def assignComm(conf, comm, commkey='connection'):
-    """
-    comm should be a dict of baseTarget objects
+    """Point each conf section's commkey attribute at its comm object.
 
-    conf should be a dict of objects of some ligmos.utils.classes class
+    Args:
+        conf: Dict of objects of some ligmos.utils.classes class
+        comm: Dict of baseTarget objects mapping each commkey value
+            to the connection object
+        commkey: Name of the attribute on each conf object that holds
+            the comm section to look up. Defaults to 'connection'
+
+    Returns:
+        The given conf dict (modified in place). A section whose
+        commkey value is missing from comm is set to None (printed);
+        a section missing the commkey attribute entirely raises
+        AttributeError.
     """
     for sec in conf.keys():
         # Look for the specified key that tells us which comm section to
@@ -50,12 +60,23 @@ def assignComm(conf, comm, commkey='connection'):
 
 
 def assignPasses(conf, passes, debug=True):
-    """
+    """Assign passwords from passes into the matching conf sections.
+
     Probably very, very, very insecure.
 
-    Checks to see if there is a 'user' property in the given config, and
-    then tries to get a 'password' property from the same section in
-    the given passes.
+    Checks to see if there is a 'user' property in the given config,
+    and then tries to get a 'password' property from the same section
+    in the given passes. Every conf section ends up with a
+    'password' entry: the matched one, or the string 'None' when the
+    password is missing from passes.
+
+    Args:
+        conf: ConfigParser instance (modified in place)
+        passes: ConfigParser instance holding the passwords
+        debug: Print when a section has no password. Defaults to True
+
+    Returns:
+        The given conf (modified in place)
     """
     # Get the big list 'o sections that we will check
     csects = conf.sections()
@@ -88,17 +109,31 @@ def assignPasses(conf, passes, debug=True):
 
 
 def assignConf(conf, obj, backfill=False, debug=False):
-    """
-    Given an arbitrary class reference and a parsed configuration file (conf),
-    assign keys from the latter into parameters in the former.
+    """Instantiate obj and fill it from a parsed configuration section.
 
-    Assumes that ALL keys in the class are present in the configuration; if
-    they aren't, then they're set to ```None``` and caught/announced in the
-    ```KeyError``` exception below.
+    Given an arbitrary class reference and a parsed configuration
+    section (conf), assign keys from the latter into parameters in the
+    former.
 
-    If 'backfill' is False, parameters that are in the *configuration file*
-    but not in the given class are *ignored* completely.  If True,
-    they're added to the given class with a warning.
+    Assumes that ALL keys in the class are present in the configuration;
+    if they aren't, then they're set to ``None`` and caught/announced in
+    the ``KeyError`` exception below.
+
+    If 'backfill' is False, parameters that are in the *configuration
+    file* but not in the given class are *ignored* completely.  If
+    True, they're added to the given class with a warning.
+
+    Args:
+        conf: A single configparser section (dict-like) of key/value
+            strings
+        obj: Class reference to instantiate (not an instance)
+        backfill: Add configuration keys that the class lacks.
+            Defaults to False
+        debug: Print the missing expected keys. Defaults to False
+
+    Returns:
+        The new instance of obj with the configuration values assigned
+        (missing keys set to None).
     """
     # Make an instance of our given object/class
     classy = obj()

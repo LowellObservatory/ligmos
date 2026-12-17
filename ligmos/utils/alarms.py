@@ -46,10 +46,9 @@ class TimeoutException(Exception):
 def setAlarm(handler=None, timeout=10, debug=False):
     """Set an alarm via :mod:`signal.alarm` for timeout seconds.
 
-    Analogous to :func:`dataservants.utils.alarms.setAlarm`,
-    but with a hardcoded handler function
-    :func:`raiseTimeout` called when
-    the timeout is exceeded.
+    Analogous to :func:`dataservants.utils.alarms.setAlarm`.
+    If no handler is given, :func:`raiseTimeout` is installed,
+    so an expired timeout raises :class:`TimeoutException`.
 
     Args:
         handler (function, optional)
@@ -58,7 +57,7 @@ def setAlarm(handler=None, timeout=10, debug=False):
             If None, then the handler :func:`raiseTimeout` is used.
         timeout (:obj:`int`, optional)
             Integer number of seconds to wait after which TimeoutException
-            is thrown and the handler is used.
+            is thrown and the handler is used.  Defaults to 10.
         debug (:obj:`bool`, optional)
             Bool to trigger additional debugging outputs. Defaults to False.
 

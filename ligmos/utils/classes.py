@@ -339,6 +339,11 @@ class hostTarget(baseTarget):
     Primarily for Alfred the DataServant, who looks after instrument
     host machines.
 
+    Note:
+        The inherited ``type`` attribute is deleted in ``__init__``,
+        so a hostTarget is not usable for the connAMQ/connIDB
+        connection setup (which read ``cobj.type``).
+
     Attributes:
         srcdir: Directory in which to measure free space
         procmon: Process to monitor

@@ -159,9 +159,22 @@ def checkSample(topicname, packageName="ligmos", basepath=None):
 
 
 def schemaDicter(packageName="ligmos", schemaBasePath=None):
-    """
+    """Load every XSD schema and organize them by topic name.
+
     Grab all of the schemas in the package directory and return
     a dict organized by topic name.
+
+    Args:
+        packageName: Package holding the schemas directory.
+            Defaults to 'ligmos'
+        schemaBasePath: Explicit path to the schema directory; None
+            means the package's schemas/ directory. Defaults to None
+
+    Returns:
+        dict: topic name -> xmlschema.XMLSchema. A versioned schema
+        (file name ending in "@tag_with_underscores") is stored as
+        topic name -> {version tag: XMLSchema} instead, merged with
+        any earlier entry for the same topic.
     """
     sdict = {}
 
