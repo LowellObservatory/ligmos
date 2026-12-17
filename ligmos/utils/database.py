@@ -289,8 +289,9 @@ def queryConstructor(dbq, debug=False):
 
     dbq is type databaseQuery, which includes its databaseConfig as
     dbq.database (host, port, user, password). The lookback window
-    dtime is the number of hours back from the present, taken from
-    dbq.rangehours (unparseable values fall back to one hour).
+    dtime is the number of hours back from the present; it is only
+    read from dbq.rangehours when that is a string (unparseable
+    values, and non-string values, fall back to one hour).
 
     Allows grouping of the results by a SINGLE tag with multiple values.
     No checking if you want all values for a given tag, so be explicit
@@ -389,10 +390,7 @@ def getResultsDataFrame(query, debug=False):
     Returns:
         pandas.DataFrame or dict: A DataFrame for ungrouped queries
         and for empty result sets. Grouped (GROUP BY tag) results are
-        collected as a dict of DataFrames keyed by tag value, but note
-        that the column-completeness check below assumes a DataFrame,
-        so grouped queries currently raise AttributeError before the
-        dict is returned.
+        returned as a dict of DataFrames keyed by tag value.
     """
     querystr = queryConstructor(query, debug=debug)
 
@@ -437,14 +435,26 @@ def getResultsDataFrame(query, debug=False):
             elif isinstance(rkey, str):
                 betterResults = results[rkey]
 
-        # Check to make sure all of the expected columns are in our frame
-        cols = betterResults.columns.to_list()
-        for ecol in expectedCols:
-            if ecol not in cols:
-                print("Missing column %s in result set!" % (ecol))
-                betterResults[ecol] = None
-            else:
-                print("Found column %s in result set." % (ecol))
+        # Check to make sure all of the expected columns are in our
+        #   frame; GROUP BY results are a dict of frames, so check
+        #   each one.
+        if isinstance(betterResults, dict):
+            frames = list(betterResults.items())
+        else:
+            frames = [(None, betterResults)]
+
+        for tag, frame in frames:
+            cols = frame.columns.to_list()
+            for ecol in expectedCols:
+                if ecol not in cols:
+                    if tag is None:
+                        print("Missing column %s in result set!" % (ecol))
+                    else:
+                        print("Missing column %s in result set %s!"
+                              % (ecol, tag))
+                    frame[ecol] = None
+                else:
+                    print("Found column %s in result set." % (ecol))
     else:
         # This means that the query literally returned nothing at all, so
         #   we have to make the expected DataFrame ourselves so others

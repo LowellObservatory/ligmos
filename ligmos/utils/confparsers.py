@@ -253,17 +253,16 @@ def regroupConfig(config, groupKey='instrument', ekeys=None, delim="_"):
     The top-level key of the returned dict is the groupKey attribute
     value of each section. If ekeys is a list, each section's ekey
     attribute values (in order, delimited by '_') form the *inner*
-    dict key under that group; if ekeys is anything else that is not
-    None, the groupKey value is reused as the inner key. Sections
-    without a groupKey attribute are skipped. ekeys should be given a
-    list (passing None while any section has a groupKey raises
-    UnboundLocalError).
+    dict key under that group; if ekeys is None or anything else that
+    is not a list, the groupKey value is reused as the inner key, and
+    the same fallback applies when a list is given but no ekey
+    matches. Sections without a groupKey attribute are skipped.
     """
     # Reorganize the configuration to be per-instrument
     perInst = {}
     for csect in config:
         inst = getterMcGetterface(config[csect], groupKey)
-        if inst is not None and ekeys is not None:
+        if inst is not None:
             if isinstance(ekeys, list):
                 keytags = None
                 for key in ekeys:
@@ -273,11 +272,14 @@ def regroupConfig(config, groupKey='instrument', ekeys=None, delim="_"):
                             keytags = exval
                         else:
                             keytags = "%s%s%s" % (keytags, delim, exval)
+                if keytags is None:
+                    # No extra tags matched for this section, so fall
+                    #   back to the groupKey value itself
+                    keytags = inst
             else:
                 # Default/fallback in case we didn't have any extra tags
                 keytags = inst
 
-        if inst is not None:
             # Does this instrument already exist in our final dict?
             #   If so, grab all of the defined devices so far
             iDevices = perInst.get(inst, {})

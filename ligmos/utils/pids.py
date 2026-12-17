@@ -88,10 +88,11 @@ def check_if_running(pname='wadsworth', debug=False):
                     if (pname.lower() in part.lower()) is True:
                         print("%s is running! Check PID %d" % (pname, each))
                         running_pid = each
-                if running_pid == -1:
-                    # If that didn't work...
-                    # Now check the open files to see if one of them is
-                    #   the procname; could happen with debuggers
+                if running_pid == 1:
+                    # The cmdline check didn't match (the sentinel is
+                    #   1, set above), so now check the open files to
+                    #   see if one of them is the procname; could
+                    #   happen with debuggers
                     for ofile in proc['open_files']:
                         # Make sure we're not just seeing the open PID file
                         #   running process, otherwise we'll get confused
@@ -105,8 +106,8 @@ def check_if_running(pname='wadsworth', debug=False):
             else:
                 print("Stale PID %d found. Removing it." % (each))
                 try:
-                    os.remove(each)
+                    os.remove(found[i])
                 except OSError:
-                    print("File %s was unremovable!" % (each))
+                    print("File %s was unremovable!" % (found[i]))
 
     return running_pid

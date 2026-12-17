@@ -91,9 +91,9 @@ def subpRsync(src, dest, cmd=None, args=None, timeout=600., debug=True):
 
         return -999, errstr
     except FileNotFoundError as err:
+        errstr = err.strerror
         if debug is True:
             print("rsync command not found!")
-            errstr = err.strerror
 
         return -9999, errstr
 
@@ -142,10 +142,12 @@ def parseRsyncStats(outbuf):
         outbuf: The rsync stats output as a byte string or str
 
     Returns:
-        dict: Keys nfiles (itself a dict with nreg/ndir), ncreated,
-        ndeleted, nregxfered, totsize, totxfersize, literaldata,
-        matchdata, flistsize, flisttime, flistxftertime, totsent, and
-        totrecv, for every statistic present in the output.
+        dict: Keys nfiles (itself a dict with nreg/ndir counts),
+        ncreated, ndeleted, and nregxfered (ints), plus totsize,
+        totxfersize, literaldata, matchdata, flistsize, flisttime,
+        flistxftertime, totsent, and totrecv (floats), for every
+        statistic present in the output. Unparseable values are left
+        as strings.
     """
     statusDict = {}
 
@@ -184,16 +186,34 @@ def parseRsyncStats(outbuf):
             strBeg = outstr.find(key)
             if strBeg != -1:
                 strEnd = outstr.find("\n", strBeg)
+                if strEnd == -1:
+                    # Key was on the final line of the output; snip on
+                    #   the end of the string rather than losing the
+                    #   last character to a slice to -1.
+                    strEnd = len(outstr)
                 subStr = outstr[strBeg: strEnd]
                 val = subStr.split(key)[1].strip()
                 # Some special handling of ones with extra stuff in the line
                 if mval == 'nfiles':
-                    vals = val.replace("(", "").replace(")", "").split(",")
-                    nf = int(vals[0].split(":")[1])
-                    nd = int(vals[1].split(":")[1])
+                    if "(" in val:
+                        vals = val.replace("(", "").replace(")", "")\
+                            .split(",")
+                        nf = int(vals[0].split(":")[1])
+                        nd = int(vals[1].split(":")[1])
+                    else:
+                        # No (reg: N, dir: N) breakdown in this line
+                        nf = int(val)
+                        nd = 0
                     val = {"nreg": nf, "ndir": nd}
+                elif mval in ('ncreated', 'ndeleted', 'nregxfered'):
+                    try:
+                        val = int(val)
+                    except ValueError:
+                        # Just leave it as a string, then
+                        pass
                 elif mval in ('totsize', 'totxfersize', 'literaldata',
-                              'matchdata', 'flisttime', 'flistxftertime'):
+                              'matchdata', 'flistsize', 'flisttime',
+                              'flistxftertime', 'totsent', 'totrecv'):
                     val = val.split()[0].strip()
                     try:
                         # Kill any commas in the numbers
