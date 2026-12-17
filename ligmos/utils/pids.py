@@ -8,6 +8,11 @@
 #
 #  @author: rhamilton
 
+"""PID-file utilities.
+
+Check whether a named process (e.g. a data servant) is already
+running, based on its pidfile.
+"""
 
 import os
 import tempfile

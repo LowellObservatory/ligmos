@@ -8,6 +8,11 @@
 #
 #  @author: rhamilton
 
+"""Filesystem utilities.
+
+Directory listings and searches, disk-space and output-directory
+checks, and age-based cleanup of old files and directories.
+"""
 
 import re
 import glob
