@@ -101,11 +101,11 @@ def raiseTimeout(signum, frame):
 
     Args:
         signum (:obj:`int`)
-            A signal number indicating which signal was recieved.
+            A signal number indicating which signal was received.
             See :obj:`signal` for details or in a terminal look
             at the output of ``kill -l``.
         frame (:obj:`frame`)
-            Stack frame of where the interrupt occured.
+            Stack frame of where the interrupt occurred.
 
     Raises:
         :class:`TimeoutException`
@@ -122,7 +122,7 @@ class alarming:
 
     .. warning::
         It references and calls functions defined already, so it's really
-        just a convienence class that could probably be done away with.
+        just a convenience class that could probably be done away with.
     """
     def raiseTimeout(self, signum, frame):
         """Raise the :class:`TimeoutException` when the alarm goes off.

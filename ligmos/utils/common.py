@@ -62,8 +62,8 @@ class processDescription():
         Defaults are set for every attribute (func=None, name='',
         maxtime=60, timedelay=0., needSSH=False, args=[], kwargs={}),
         then each keyword argument overrides the matching attribute,
-        so an InstLoop can be fully described from a configuration
-        section.
+        so an action (a processDescription) can be fully described
+        from a configuration section.
 
         Args:
             **kwargs: Attribute name to value mappings.
@@ -158,10 +158,10 @@ class HowtoStopNicely():
         to know that someone wants it to stop.
 
         Args:
-            signum: A signal number indicating which signal was recieved.
+            signum: A signal number indicating which signal was received.
                 See :obj:`signal` for details or in a terminal look
                 at the output of ``kill -l``.
-            frame: Stack frame of where the interrupt occured.
+            frame: Stack frame of where the interrupt occurred.
         """
         # Python3's signal module is way nicer...
         try:
@@ -221,7 +221,7 @@ def printPreamble(p, idict):
 
 
 def instAction(each, outertime=None):
-    """Run a single InstLoop action under its maxtime timeout.
+    """Run a single processDescription action under its maxtime timeout.
 
     Calls each.func with each.args/each.kwargs inside a
     multialarm.Timeout armed with each.maxtime seconds. Elapsed-time
@@ -229,8 +229,8 @@ def instAction(each, outertime=None):
     start when outertime is given.
 
     Args:
-        each: An InstLoop describing one action (func, args, kwargs,
-            maxtime, name)
+        each: A processDescription describing one action (func, args,
+            kwargs, maxtime, name)
         outertime: Optional naive datetime of the outer loop start,
             used for the extra elapsed-time print. Defaults to None
 
@@ -293,7 +293,7 @@ def instLooper(idict, runner, args, actions, updateArguments, baseYcmd,
             checked between instruments
         args: Parsed command line arguments (must have a ``debug``
             bool)
-        actions: List of InstLoop actions for this instrument set
+        actions: List of processDescription actions for this instrument set
         updateArguments: Callable (actions, iobj, args, baseYcmd,
             db=dbObj) returning the per-instrument action list
         baseYcmd: Base ycmd value handed to updateArguments

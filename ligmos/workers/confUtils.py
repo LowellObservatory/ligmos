@@ -144,7 +144,7 @@ def assignConf(conf, obj, backfill=False, debug=False):
     # Now do the same for the configuration object (conf)
     cparams = list(conf.keys())
 
-    # Check to see if there are any that are in the class but not in the conf
+    # Check to see if there are any conf keys that are NOT in the class
     #   If there are, keydiffs will != [] and they'll be shoved into the class
     #   with a warning if backfill is True, otherwise they're ignored entirely
     keydiffs = list(set(cparams) - set(oparams))

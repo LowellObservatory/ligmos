@@ -75,7 +75,9 @@ class Timeout:
             id_: Identifier used to distinguish nested timeouts when
                 the TimeoutError is raised. Defaults to None
             seconds: Number of seconds before the timeout fires.
-                Defaults to 1
+                Defaults to 1. The underlying SIGALRM mechanism only
+                resolves whole seconds (minimum 1), so fractional
+                values are clamped.
             error_message: Message carried by the raised
                 TimeoutError. Defaults to 'Timeout'
         """

@@ -140,7 +140,7 @@ def serComm(host, port, cmds, timeout=1., debug=False):
                 # Get the answer; it'll take timeout seconds to return
                 byteReply = read_all(ser)
                 if debug is True:
-                    print("%d bytes recieved in response" % (len(byteReply)))
+                    print("%d bytes received in response" % (len(byteReply)))
                     print(byteReply)
 
                 # Store the stuff for returning
@@ -168,8 +168,9 @@ def serLocalComm(devpath, cmds, sParams, timeout=1., debug=True):
         cmds: Dict mapping a description to the actual command string
             to send; the description tags the reply in the result
         sParams: Dict with the serial parameters 'baud', 'data',
-            'parity', and 'stop'; missing/malformed entries fall
-            back to 4800 baud, 8 data bits, no parity, 1 stop bit
+            'parity', and 'stop'; missing keys fall back to 4800
+            baud, 8 data bits, no parity, 1 stop bit (present keys
+            are passed through to pyserial as-is)
         timeout: Read and write timeout in seconds. Defaults to 1.
         debug: Print the raw replies. Defaults to True (unlike
             serComm)
@@ -210,7 +211,7 @@ def serLocalComm(devpath, cmds, sParams, timeout=1., debug=True):
                 # Get the answer; it'll take timeout seconds to return
                 byteReply = read_all(ser)
                 if debug is True:
-                    print("%d bytes recieved in response" % (len(byteReply)))
+                    print("%d bytes received in response" % (len(byteReply)))
                     print(byteReply)
 
                 # Store the stuff for returning
