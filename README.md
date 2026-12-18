@@ -7,7 +7,6 @@ Helper utilities for Lowell Observatory codes.
 [![Tests](https://github.com/LowellObservatory/ligmos/actions/workflows/tests.yml/badge.svg)](https://github.com/LowellObservatory/ligmos/actions/workflows/tests.yml)
 [![Docs](https://github.com/LowellObservatory/ligmos/actions/workflows/docs.yml/badge.svg)](https://github.com/LowellObservatory/ligmos/actions/workflows/docs.yml)
 [![CodeQL](https://github.com/LowellObservatory/ligmos/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/LowellObservatory/ligmos/actions/workflows/codeql-analysis.yml)
-[![Codacy Badge](https://app.codacy.com/project/badge/Grade/300ef9d970c44328bde4d1c0a0d68a74)](https://www.codacy.com/gh/LowellObservatory/ligmos/dashboard?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=LowellObservatory/ligmos&amp;utm_campaign=Badge_Grade)
 
 Shared building blocks for the observatory's data servants and other
 codes: ActiveMQ/STOMP messaging, InfluxDB time-series storage,
